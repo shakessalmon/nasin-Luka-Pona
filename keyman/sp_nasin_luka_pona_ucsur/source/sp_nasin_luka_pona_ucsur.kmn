@@ -1,0 +1,289 @@
+c Sitelen Pona (nasin Luka Pona, UCSUR): a flick keyboard for toki pona. One tap or flick types one whole word.
+c Generated from data/layout.json by scripts/make_keyman.py in https://github.com/shakessalmon/nasin-Luka-Pona
+store(&NAME) 'Sitelen Pona (nasin Luka Pona, UCSUR)'
+store(&COPYRIGHT) '© shakessalmon'
+store(&VERSION) '17.0'
+store(&KEYBOARDVERSION) '0.7'
+store(&TARGETS) 'mobile tablet'
+store(&LAYOUTFILE) 'sp_nasin_luka_pona_ucsur.keyman-touch-layout'
+store(&KMW_EMBEDCSS) 'sp_nasin_luka_pona_ucsur.css'
+
+begin Unicode > use(main)
+
+c characters after which a Latin word or a name needs a space first
+store(nonspace) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:;' '"' "'()-~*%@#/&_"
+store(lower) 'abcdefghijklmnopqrstuvwxyz'
+store(upper) 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+store(letter) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+store(glyphs) U+F1900 U+F1901 U+F1902 U+F1903 U+F1904 U+F1905 U+F1906 U+F1907 U+F1908 U+F1909 U+F190A U+F1983 U+F190B U+F190C U+F190D U+F190E U+F190F U+F1910 U+F1911 U+F197F U+F1912 U+F1913 U+F1914 U+F1915 U+F1916 U+F1917 U+F1918 U+F1919 U+F1980 U+F191A U+F1979 U+F197B U+F191B U+F191C U+F1984 U+F191D U+F1988 U+F191E U+F191F U+F1920 U+F1921 U+F1985 U+F1922 U+F1923 U+F1924 U+F197C U+F1925 U+F1926 U+F1927 U+F1928 U+F1929 U+F192A U+F192B U+F192C U+F192D U+F192E U+F192F U+F1930 U+F1931 U+F1932 U+F1933 U+F1982 U+F1934 U+F1935 U+F1987 U+F1936 U+F1937 U+F1938 U+F197D U+F1939 U+F193A U+F193B U+F193C U+F1986 U+F1978 U+F193D U+F193E U+F193F U+F1940 U+F1941 U+F1942 U+F1943 U+F1944 U+F197A U+F1945 U+F1946 U+F1947 U+F1948 U+F1949 U+F194A U+F194B U+F194C U+F194D U+F194E U+F194F U+F1950 U+F1951 U+F1952 U+F1953 U+F1954 U+F1955 U+F1956 U+F1957 U+F1958 U+F1959 U+F195A U+F195B U+F195C U+F195D U+F195E U+F195F U+F1960 U+F1981 U+F1961 U+F1962 U+F1963 U+F1964 U+F1965 U+F1966 U+F1967 U+F1968 U+F1969 U+F196A U+F196B U+F196C U+F196D U+F197E U+F196E U+F196F U+F1970 U+F1971 U+F1972 U+F1973 U+F1974 U+F1975 U+F1976 U+F1977
+store(full_stop) U+3002 U+FE01
+store(comma) U+3001 U+FE01
+
+group(main) using keys
+
+c words: the sitelen pona character, written without spaces as in other sitelen pona text
++ [T_a] > U+F1900
++ [T_akesi] > U+F1901
++ [T_ala] > U+F1902
++ [T_alasa] > U+F1903
++ [T_ale] > U+F1904
++ [T_anpa] > U+F1905
++ [T_ante] > U+F1906
++ [T_anu] > U+F1907
++ [T_awen] > U+F1908
++ [T_e] > U+F1909
++ [T_en] > U+F190A
++ [T_epiku] > U+F1983
++ [T_esun] > U+F190B
++ [T_ijo] > U+F190C
++ [T_ike] > U+F190D
++ [T_ilo] > U+F190E
++ [T_insa] > U+F190F
++ [T_jaki] > U+F1910
++ [T_jan] > U+F1911
++ [T_jasima] > U+F197F
++ [T_jelo] > U+F1912
++ [T_jo] > U+F1913
++ [T_kala] > U+F1914
++ [T_kalama] > U+F1915
++ [T_kama] > U+F1916
++ [T_kasi] > U+F1917
++ [T_ken] > U+F1918
++ [T_kepeken] > U+F1919
++ [T_kijetesantakalu] > U+F1980
++ [T_kili] > U+F191A
++ [T_kin] > U+F1979
++ [T_kipisi] > U+F197B
++ [T_kiwen] > U+F191B
++ [T_ko] > U+F191C
++ [T_kokosila] > U+F1984
++ [T_kon] > U+F191D
++ [T_ku] > U+F1988
++ [T_kule] > U+F191E
++ [T_kulupu] > U+F191F
++ [T_kute] > U+F1920
++ [T_la] > U+F1921
++ [T_lanpan] > U+F1985
++ [T_lape] > U+F1922
++ [T_laso] > U+F1923
++ [T_lawa] > U+F1924
++ [T_leko] > U+F197C
++ [T_len] > U+F1925
++ [T_lete] > U+F1926
++ [T_li] > U+F1927
++ [T_lili] > U+F1928
++ [T_linja] > U+F1929
++ [T_lipu] > U+F192A
++ [T_loje] > U+F192B
++ [T_lon] > U+F192C
++ [T_luka] > U+F192D
++ [T_lukin] > U+F192E
++ [T_lupa] > U+F192F
++ [T_ma] > U+F1930
++ [T_mama] > U+F1931
++ [T_mani] > U+F1932
++ [T_meli] > U+F1933
++ [T_meso] > U+F1982
++ [T_mi] > U+F1934
++ [T_mije] > U+F1935
++ [T_misikeke] > U+F1987
++ [T_moku] > U+F1936
++ [T_moli] > U+F1937
++ [T_monsi] > U+F1938
++ [T_monsuta] > U+F197D
++ [T_mu] > U+F1939
++ [T_mun] > U+F193A
++ [T_musi] > U+F193B
++ [T_mute] > U+F193C
++ [T_n] > U+F1986
++ [T_namako] > U+F1978
++ [T_nanpa] > U+F193D
++ [T_nasa] > U+F193E
++ [T_nasin] > U+F193F
++ [T_nena] > U+F1940
++ [T_ni] > U+F1941
++ [T_nimi] > U+F1942
++ [T_noka] > U+F1943
++ [T_o] > U+F1944
++ [T_oko] > U+F197A
++ [T_olin] > U+F1945
++ [T_ona] > U+F1946
++ [T_open] > U+F1947
++ [T_pakala] > U+F1948
++ [T_pali] > U+F1949
++ [T_palisa] > U+F194A
++ [T_pan] > U+F194B
++ [T_pana] > U+F194C
++ [T_pi] > U+F194D
++ [T_pilin] > U+F194E
++ [T_pimeja] > U+F194F
++ [T_pini] > U+F1950
++ [T_pipi] > U+F1951
++ [T_poka] > U+F1952
++ [T_poki] > U+F1953
++ [T_pona] > U+F1954
++ [T_pu] > U+F1955
++ [T_sama] > U+F1956
++ [T_seli] > U+F1957
++ [T_selo] > U+F1958
++ [T_seme] > U+F1959
++ [T_sewi] > U+F195A
++ [T_sijelo] > U+F195B
++ [T_sike] > U+F195C
++ [T_sin] > U+F195D
++ [T_sina] > U+F195E
++ [T_sinpin] > U+F195F
++ [T_sitelen] > U+F1960
++ [T_soko] > U+F1981
++ [T_sona] > U+F1961
++ [T_soweli] > U+F1962
++ [T_suli] > U+F1963
++ [T_suno] > U+F1964
++ [T_supa] > U+F1965
++ [T_suwi] > U+F1966
++ [T_tan] > U+F1967
++ [T_taso] > U+F1968
++ [T_tawa] > U+F1969
++ [T_telo] > U+F196A
++ [T_tenpo] > U+F196B
++ [T_toki] > U+F196C
++ [T_tomo] > U+F196D
++ [T_tonsi] > U+F197E
++ [T_tu] > U+F196E
++ [T_unpa] > U+F196F
++ [T_uta] > U+F1970
++ [T_utala] > U+F1971
++ [T_walo] > U+F1972
++ [T_wan] > U+F1973
++ [T_waso] > U+F1974
++ [T_wawa] > U+F1975
++ [T_weka] > U+F1976
++ [T_wile] > U+F1977
+
+c ABC: a letter that starts a word is capitalized (names are)
+any(nonspace) + [T_l_a] > context 'a'
++ [T_l_a] > 'A'
+any(nonspace) + [T_l_b] > context 'b'
++ [T_l_b] > 'B'
+any(nonspace) + [T_l_c] > context 'c'
++ [T_l_c] > 'C'
+any(nonspace) + [T_l_d] > context 'd'
++ [T_l_d] > 'D'
+any(nonspace) + [T_l_e] > context 'e'
++ [T_l_e] > 'E'
+any(nonspace) + [T_l_f] > context 'f'
++ [T_l_f] > 'F'
+any(nonspace) + [T_l_g] > context 'g'
++ [T_l_g] > 'G'
+any(nonspace) + [T_l_h] > context 'h'
++ [T_l_h] > 'H'
+any(nonspace) + [T_l_i] > context 'i'
++ [T_l_i] > 'I'
+any(nonspace) + [T_l_j] > context 'j'
++ [T_l_j] > 'J'
+any(nonspace) + [T_l_k] > context 'k'
++ [T_l_k] > 'K'
+any(nonspace) + [T_l_l] > context 'l'
++ [T_l_l] > 'L'
+any(nonspace) + [T_l_m] > context 'm'
++ [T_l_m] > 'M'
+any(nonspace) + [T_l_n] > context 'n'
++ [T_l_n] > 'N'
+any(nonspace) + [T_l_o] > context 'o'
++ [T_l_o] > 'O'
+any(nonspace) + [T_l_p] > context 'p'
++ [T_l_p] > 'P'
+any(nonspace) + [T_l_q] > context 'q'
++ [T_l_q] > 'Q'
+any(nonspace) + [T_l_r] > context 'r'
++ [T_l_r] > 'R'
+any(nonspace) + [T_l_s] > context 's'
++ [T_l_s] > 'S'
+any(nonspace) + [T_l_t] > context 't'
++ [T_l_t] > 'T'
+any(nonspace) + [T_l_u] > context 'u'
++ [T_l_u] > 'U'
+any(nonspace) + [T_l_v] > context 'v'
++ [T_l_v] > 'V'
+any(nonspace) + [T_l_w] > context 'w'
++ [T_l_w] > 'W'
+any(nonspace) + [T_l_x] > context 'x'
++ [T_l_x] > 'X'
+any(nonspace) + [T_l_y] > context 'y'
++ [T_l_y] > 'Y'
+any(nonspace) + [T_l_z] > context 'z'
++ [T_l_z] > 'Z'
++ [T_s_hyphen] > '-'
++ [T_s_tilde] > '~'
++ [T_s_star] > '*'
++ [T_s_percent] > '%'
++ [T_s_apos] > "'"
++ [T_s_quote] > '"'
++ [T_s_lparen] > '('
++ [T_s_rparen] > ')'
++ [T_s_at] > '@'
++ [T_s_hash] > '#'
++ [T_s_slash] > '/'
++ [T_s_amp] > '&'
++ [T_s_under] > '_'
+any(lower) + [T_case] > index(upper, 1)
+any(upper) + [T_case] > index(lower, 1)
++ [T_case] > nul
+
+c punctuation; backspacing over the full stop or the comma deletes both of its characters
++ [T_period] > U+3002 U+FE01
++ [T_comma] > U+3001 U+FE01
++ [T_question] > '?'
++ [T_excl] > '!'
++ [T_colon] > ':'
+outs(full_stop) + [K_BKSP] > nul
+outs(comma) + [K_BKSP] > nul
++ [T_space] > ' '
+
+c space ↓: delete the last word (one character), punctuation mark or name
+any(glyphs) + [T_delword] > nul
+outs(full_stop) + [T_delword] > nul
+outs(comma) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) any(letter) + [T_delword] > nul
+any(letter) any(letter) ' ' + [T_delword] > nul
+any(letter) any(letter) + [T_delword] > nul
+any(letter) ' ' + [T_delword] > nul
+any(letter) + [T_delword] > nul
+' ' + [T_delword] > nul
++ [T_delword] > nul
+
+c layer keys only switch layers (nextlayer in the touch layout)
++ [T_abc] > nul
++ [T_back] > nul
++ [T_l2] > nul
++ [T_l3] > nul
++ [T_back2] > nul
++ [T_back3] > nul
++ [T_keep2] > nul
++ [T_keep3] > nul
++ [T_empty] > nul

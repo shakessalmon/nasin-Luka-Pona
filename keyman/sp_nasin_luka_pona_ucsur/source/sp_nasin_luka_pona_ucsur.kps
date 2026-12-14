@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package>
+  <System>
+    <KeymanDeveloperVersion>18.0.255.0</KeymanDeveloperVersion>
+    <FileVersion>7.0</FileVersion>
+  </System>
+  <Options>
+    <ReadMeFile>readme.htm</ReadMeFile>
+    <LicenseFile>..\LICENSE.md</LicenseFile>
+    <WelcomeFile>welcome.htm</WelcomeFile>
+    <FollowKeyboardVersion/>
+  </Options>
+  <Info>
+    <Name URL="">Sitelen Pona (nasin Luka Pona, UCSUR)</Name>
+    <Copyright URL="">© shakessalmon</Copyright>
+    <Author URL="">shakessalmon</Author>
+    <WebSite URL="https://github.com/shakessalmon/nasin-Luka-Pona">https://github.com/shakessalmon/nasin-Luka-Pona</WebSite>
+    <Description URL="">A flick keyboard for toki pona, modeled on the Japanese 12-key flick pad: one tap or one flick types one whole word as a sitelen pona character (UCSUR).</Description>
+  </Info>
+  <Files>
+    <File>
+      <Name>..\build\sp_nasin_luka_pona_ucsur.js</Name>
+    </File>
+    <File>
+      <Name>welcome.htm</Name>
+    </File>
+    <File>
+      <Name>readme.htm</Name>
+    </File>
+    <File>
+      <Name>..\LICENSE.md</Name>
+    </File>
+    <File>
+      <Name>nasin-nanpa-subset.ttf</Name>
+    </File>
+    <File>
+      <Name>LICENSE-nasin-nanpa.txt</Name>
+    </File>
+  </Files>
+  <Keyboards>
+    <Keyboard>
+      <ID>sp_nasin_luka_pona_ucsur</ID>
+      <OSKFont>nasin-nanpa-subset.ttf</OSKFont>
+      <DisplayFont>nasin-nanpa-subset.ttf</DisplayFont>
+      <Languages>
+        <Language ID="tok">Toki Pona</Language>
+      </Languages>
+    </Keyboard>
+  </Keyboards>
+</Package>

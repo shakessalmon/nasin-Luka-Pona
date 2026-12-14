@@ -1,0 +1,26 @@
+name: Keyman build
+
+on:
+  push:
+    paths: ["keyman/**", "data/**", "fonts/**", "scripts/make_keyman.py", ".github/workflows/keyman.yml"]
+  pull_request:
+    paths: ["keyman/**", "data/**", "fonts/**", "scripts/make_keyman.py", ".github/workflows/keyman.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install kmc
+        run: npm install -g @keymanapp/kmc@18.0.255
+      - name: Build the keyboard package
+        run: kmc --no-error-reporting build keyman/sp_nasin_luka_pona_ucsur
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp_nasin_luka_pona_ucsur-kmp
+          path: keyman/sp_nasin_luka_pona_ucsur/build/sp_nasin_luka_pona_ucsur.kmp
