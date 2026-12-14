@@ -1,7 +1,7 @@
 # Generate the Keyman keyboard (rules, touch layout, CSS, font, help pages) from data/layout.json.
-# usage: python3 scripts/make_keyman.py KEYBOARD_DIR [--latin] [--version X.Y]
-#   KEYBOARD_DIR: the Keyman project folder, e.g. keyman/sp_nasin_luka_pona_ucsur (its name is the keyboard id)
-#   --latin: type toki pona words in Latin letters; by default the keyboard types sitelen pona (UCSUR)
+# usage: python3 scripts/make_keyman.py KEYBOARD_DIR [--ucsur] [--version X.Y]
+#   KEYBOARD_DIR: the Keyman project folder, e.g. keyman/nasin_luka_pona (its name is the keyboard id)
+#   --ucsur: type sitelen pona characters (UCSUR); by default the keyboard types toki pona words in Latin letters
 # Needs fontTools (pip install fonttools). Build the package afterwards with kmc (see keyman/README.md).
 import argparse, base64, html, io, json, os
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -13,12 +13,12 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap = argparse.ArgumentParser()
 ap.add_argument("keyboard_dir")
-ap.add_argument("--latin", action="store_true")
+ap.add_argument("--ucsur", action="store_true")
 ap.add_argument("--version", default="0.7")
 args = ap.parse_args()
 KB = args.keyboard_dir.rstrip("/")
 ID = os.path.basename(KB)
-UCSUR = not args.latin
+UCSUR = args.ucsur
 SRC = os.path.join(KB, "source")
 os.makedirs(os.path.join(SRC, "help"), exist_ok=True)
 
@@ -172,6 +172,7 @@ w("store(nonspace) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567
 w(f"store(lower) '{letters}'")
 w(f"store(upper) '{letters.upper()}'")
 w(f"store(letter) '{letters}{letters.upper()}'")
+w("store(mark) '.,?!:'")
 if UCSUR:
     w("store(glyphs) " + " ".join(kmn_char(x) for x in words))
     w("store(full_stop) U+3002 U+FE01")
@@ -219,8 +220,12 @@ if UCSUR:
     w("outs(comma) + [T_delword] > nul")
 for n in range(15, 0, -1):                       # kijetesantakalu is the longest word at 15 letters
     ctx = " ".join(["any(letter)"] * n)
+    w(f"{ctx} any(mark) ' ' + [T_delword] > nul")  # a word with the punctuation after it
+    w(f"{ctx} any(mark) + [T_delword] > nul")
     w(f"{ctx} ' ' + [T_delword] > nul")
     w(f"{ctx} + [T_delword] > nul")
+w("any(mark) ' ' + [T_delword] > nul")
+w("any(mark) + [T_delword] > nul")
 w("' ' + [T_delword] > nul")
 w("+ [T_delword] > nul")
 w("")

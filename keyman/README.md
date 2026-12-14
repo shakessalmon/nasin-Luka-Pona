@@ -1,39 +1,39 @@
 # Keyman keyboard
 
-`sp_nasin_luka_pona_ucsur/` is nasin Luka Pona as a [Keyman](https://keyman.com) keyboard project.
-It types sitelen pona characters (UCSUR), like the other sitelen pona keyboards in Keyman
-(Wakalito, Pochin, Lentan), and runs in the Keyman apps for iPhone, iPad and Android and in Keyman for the web.
-It needs Keyman 17 or later (flick gestures).
+`nasin_luka_pona/` is nasin Luka Pona as a [Keyman](https://keyman.com) keyboard project.
+Like the app, its keys show sitelen pona glyphs and it types toki pona words in Latin letters,
+with the space added for you. It runs in the Keyman apps for iPhone, iPad and Android and in Keyman for the web,
+and needs Keyman 17 or later (flick gestures).
 
-The folder follows the layout of the [keymanapp/keyboards](https://github.com/keymanapp/keyboards) repository,
-where it would go as `experimental/s/sp_nasin_luka_pona_ucsur/`
-(keyboards that type Private Use Area characters such as UCSUR go under `experimental/`).
+The folder follows the layout of the [keymanapp/keyboards](https://github.com/keymanapp/keyboards) repository.
+The text it types is plain Unicode, so it could go under `release/n/nasin_luka_pona/`; whether key labels in the
+Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise it goes under `experimental/n/`.
 
 ## What is generated
 
 `scripts/make_keyman.py` writes these files from `data/layout.json`, `data/words.json` and `fonts/`:
 
-- `source/sp_nasin_luka_pona_ucsur.kmn`: the rules (one character per word, punctuation, delete word, ABC)
-- `source/sp_nasin_luka_pona_ucsur.keyman-touch-layout`: the keys and flicks, six layers
+- `source/nasin_luka_pona.kmn`: the rules (words with their spaces, punctuation, delete word, ABC)
+- `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers
   (layer 1; layers 2 and 3 for one word or kept open; ABC)
-- `source/sp_nasin_luka_pona_ucsur.css`: the font, embedded, and the small flick labels around each key
+- `source/nasin_luka_pona.css`: the font, embedded, and the small flick labels around each key
 - `source/nasin-nanpa-subset.ttf`: the font as TrueType
-- `source/welcome.htm`, `source/help/sp_nasin_luka_pona_ucsur.php`: help with the layout tables
+- `source/welcome.htm`, `source/help/nasin_luka_pona.php`: help with the layout tables
 
 The other files (`.kps`, `.kpj`, `README.md`, `HISTORY.md`, `LICENSE.md`, `readme.htm`) are written by hand.
 After changing the layout, run the script again and rebuild.
-`--latin` makes a version that types toki pona words in Latin letters instead (use another folder for it).
+`--ucsur` makes a version that types sitelen pona characters (UCSUR) instead (use another folder for it, e.g. `sp_nasin_luka_pona_ucsur`).
 
 ## Build
 
 ```sh
 pip install fonttools
 npm install -g @keymanapp/kmc            # Node.js 20 or later
-python3 scripts/make_keyman.py keyman/sp_nasin_luka_pona_ucsur
-kmc build keyman/sp_nasin_luka_pona_ucsur
+python3 scripts/make_keyman.py keyman/nasin_luka_pona
+kmc build keyman/nasin_luka_pona
 ```
 
-The package is `keyman/sp_nasin_luka_pona_ucsur/build/sp_nasin_luka_pona_ucsur.kmp`.
+The package is `keyman/nasin_luka_pona/build/nasin_luka_pona.kmp`.
 GitHub Actions also builds it on every push (Actions › Keyman build › Artifacts).
 
 ## Try it on an iPhone
