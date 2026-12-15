@@ -2,7 +2,8 @@
 
 `nasin_luka_pona/` is nasin Luka Pona as a [Keyman](https://keyman.com) keyboard project.
 Like the app, its keys show sitelen pona glyphs and it types toki pona words in Latin letters,
-with the space added for you. It runs in the Keyman apps for iPhone, iPad and Android and in Keyman for the web,
+with the space added for you. Flick the ABC key to type sitelen pona characters (UCSUR) instead,
+with cartouches and long glyphs. It runs in the Keyman apps for iPhone, iPad and Android and in Keyman for the web,
 and needs Keyman 17 or later (flick gestures).
 
 The folder follows the layout of the [keymanapp/keyboards](https://github.com/keymanapp/keyboards) repository.
@@ -14,15 +15,15 @@ Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise
 `scripts/make_keyman.py` writes these files from `data/layout.json`, `data/words.json` and `fonts/`:
 
 - `source/nasin_luka_pona.kmn`: the rules (words with their spaces, punctuation, delete word, ABC)
-- `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers
-  (layer 1; layers 2 and 3 for one word or kept open; ABC)
+- `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers for each output
+  (layer 1; layers 2 and 3 for one word or kept open; ABC), named `default`, `l2`, ... and `s_default`, `s_l2`, ...
 - `source/nasin_luka_pona.css`: the font, embedded, and the small flick labels around each key
 - `source/nasin-nanpa-subset.ttf`: the font as TrueType
 - `source/welcome.htm`, `source/help/nasin_luka_pona.php`: help with the layout tables
 
 The other files (`.kps`, `.kpj`, `README.md`, `HISTORY.md`, `LICENSE.md`, `readme.htm`) are written by hand.
 After changing the layout, run the script again and rebuild.
-`--ucsur` makes a version that types sitelen pona characters (UCSUR) instead (use another folder for it, e.g. `sp_nasin_luka_pona_ucsur`).
+Keyman needs the globe key (`K_LOPT`) on every layer, so the output switch is on the ABC key's flicks.
 
 ## Build
 

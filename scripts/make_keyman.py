@@ -1,7 +1,9 @@
 # Generate the Keyman keyboard (rules, touch layout, CSS, font, help pages) from data/layout.json.
-# usage: python3 scripts/make_keyman.py KEYBOARD_DIR [--ucsur] [--version X.Y]
+# usage: python3 scripts/make_keyman.py KEYBOARD_DIR [--version X.Y]
 #   KEYBOARD_DIR: the Keyman project folder, e.g. keyman/nasin_luka_pona (its name is the keyboard id)
-#   --ucsur: type sitelen pona characters (UCSUR); by default the keyboard types toki pona words in Latin letters
+# The keyboard types toki pona words in Latin letters (sitelen Lasina) or as sitelen pona characters (UCSUR);
+# flicking the ABC key switches between the two. Each has its own set of layers: "default", "l2", ... and
+# "s_default", "s_l2", ... with the same keys.
 # Needs fontTools (pip install fonttools). Build the package afterwards with kmc (see keyman/README.md).
 import argparse, base64, html, io, json, os
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -13,12 +15,10 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap = argparse.ArgumentParser()
 ap.add_argument("keyboard_dir")
-ap.add_argument("--ucsur", action="store_true")
-ap.add_argument("--version", default="0.7")
+ap.add_argument("--version", default="0.8")
 args = ap.parse_args()
 KB = args.keyboard_dir.rstrip("/")
 ID = os.path.basename(KB)
-UCSUR = args.ucsur
 SRC = os.path.join(KB, "source")
 os.makedirs(os.path.join(SRC, "help"), exist_ok=True)
 
@@ -38,21 +38,32 @@ ABC = [["s","","","w","j"],["r","","","","g"],["o","u","","","b"],["n","","","m"
        ["t","","v","c",""],["i","","f","z",""],["e","d","y","",""],["case","-","~","*","%"],["'","\"","(",")",""],["@","#","/","&","_"]]
 SYM_ID = {"-":"hyphen","~":"tilde","*":"star","%":"percent","'":"apos","\"":"quote","(":"lparen",")":"rparen",
           "@":"at","#":"hash","/":"slash","&":"amp","_":"under"}
-# punctuation key [tap, left, up, (right unused), down] and the space key's colon; UCSUR text uses the
-# ideographic full stop and comma with variation selector 1, as the other sitelen pona keyboards do
-PUNCT = [("T_period", "U+3002 U+FE01", "。", "."), ("T_comma", "U+3001 U+FE01", "、", ","),
-         ("T_question", "'?'", "?", "?"), ("T_excl", "'!'", "!", "!"), ("T_colon", "':'", ":", ":")]
-P = {k: (u if UCSUR else f"'{l}'", t if UCSUR else l) for k, u, t, l in PUNCT}
+# punctuation key [tap, left, up, (right unused), down] and the space key's colon: (Latin output, label),
+# (sitelen pona output, label). sitelen pona text uses the ideographic full stop and comma with variation
+# selector 1, as the other sitelen pona keyboards do.
+PUNCT = {"period": (".", "U+3002 U+FE01", "。"), "comma": (",", "U+3001 U+FE01", "、"),
+         "question": ("?", "'?'", "?"), "excl": ("!", "'!'", "!"), "colon": (":", "':'", ":")}
+def pkey(name, sp):                              # (key id, label)
+    lat, _, lab = PUNCT[name]
+    return ("T_sp_" + name, lab) if sp else ("T_" + name, lat)
+# sitelen pona control characters (UCSUR), labelled with the characters the nasin nanpa font uses for them
+CTRL = {"T_cart_open": ("U+F1990", "["), "T_cart_close": ("U+F1991", "]"),
+        "T_long_open": ("U+F1997", "("), "T_long_close": ("U+F1998", ")"),
+        "T_rev_open": ("U+F199A", "{"), "T_rev_close": ("U+F199B", "}")}
+CTRL_ID = {lab: k for k, (_, lab) in CTRL.items()}
+# In sitelen pona, the empty bottom row of layer 3 has them: tap ( { [ to start, flick → ) } ] to end
+CTRL_ROW = [["(", "", "", ")", ""], ["{", "", "", "}", ""], ["[", "", "", "]", ""]]
 
-def kid(s):
-    if s in WORDS: return "T_" + s
+def kid(s, letters=False, sp=False):
     if s == "case": return "T_case"
-    if len(s) == 1 and s.isalpha(): return "T_l_" + s
+    if letters and len(s) == 1 and s.isalpha(): return "T_l_" + s   # a, e, n and o are also words
+    if s in WORDS: return ("T_sp_" if sp else "T_") + s
+    if sp and s in CTRL_ID: return CTRL_ID[s]
     return "T_s_" + SYM_ID[s]
 
 # ---- font: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap, from fonts/nasin-nanpa-subset.otf
 def make_font():
-    f = TTFont(os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"))
+    f = TTFont(os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), recalcTimestamp=False)   # same file on every run
     gs, order = f.getGlyphSet(), f.getGlyphOrder()
     glyf = newTable("glyf"); glyf.glyphOrder = order; glyf.glyphs = {}
     for name in order:
@@ -89,9 +100,9 @@ def make_font():
     return buf.getvalue()
 
 # ---- touch layout
-def wordkey(slots, nxt=None, letters=False):
+def wordkey(slots, nxt=None, letters=False, sp=False):
     def sub(s):
-        k = {"id": kid(s), "text": "a/A" if s == "case" else (s if letters else glyph(s))}
+        k = {"id": kid(s, letters, sp), "text": "a/A" if s == "case" else (s if letters or s not in WORDS else glyph(s))}
         if nxt: k["nextlayer"] = nxt
         return k
     key = sub(slots[0]) if slots[0] else {"id": "T_empty", "text": ""}
@@ -112,40 +123,51 @@ def side(id_, text, flick=None, nxt=None, sp=1, here=None):
             k["flick"][d] = s
     return k
 
-def layer(lid, keys12, mode):
-    """mode: l1, l2, l2k (kept open), l3, l3k, abc"""
-    word_next = "default" if mode in ("l2", "l3") else None   # layers 2 and 3 are for one word unless kept open
+def layer(mode, keys12, sp):
+    """mode: default (layer 1), l2, l2k (kept open), l3, l3k, abc; sp: the sitelen pona set of layers"""
+    L = lambda m: "s_" + m if sp else m
+    lid = L(mode)
+    word_next = L("default") if mode in ("l2", "l3") else None   # layers 2 and 3 are for one word unless kept open
+    # ABC: tap = letters; flick any way = switch the output to the other script (its name shows above the key).
+    # sp=0 so that the flicks work.
+    to_other = ("T_to_lat", "lasina", "default") if sp else ("T_to_sp", glyph("sitelen") + glyph("pona"), "s_default")
     left = [
-        side("T_back" if mode == "abc" else "T_abc", glyph("toki") if mode == "abc" else "ABC",
-             nxt="default" if mode == "abc" else "abc", sp=2 if mode == "abc" else 1),
+        side("T_back", glyph("toki"), nxt=L("default"), sp=2) if mode == "abc" else
+        side("T_abc", "ABC", nxt=L("abc"), sp=0, flick={d: to_other for d in "nwes"}),
         # tap = the layer for one word, flick any way = keep it open.
         # sp=0: Keyman ignores flicks on special (sp) keys that switch layers.
         side("T_back2" if mode in ("l2", "l2k") else "T_l2", glyph("toki") if mode in ("l2", "l2k") else glyph("soweli"),
-             flick={d: ("T_keep2", glyph("soweli"), "l2k") for d in "nwes"},
-             nxt="default" if mode in ("l2", "l2k") else "l2", here=lid, sp=0),
+             flick={d: ("T_keep2", glyph("soweli"), L("l2k")) for d in "nwes"},
+             nxt=L("default") if mode in ("l2", "l2k") else L("l2"), here=lid, sp=0),
         side("T_back3" if mode in ("l3", "l3k") else "T_l3", glyph("toki") if mode in ("l3", "l3k") else glyph("poki"),
-             flick={d: ("T_keep3", glyph("poki"), "l3k") for d in "nwes"},
-             nxt="default" if mode in ("l3", "l3k") else "l3", here=lid, sp=0),
+             flick={d: ("T_keep3", glyph("poki"), L("l3k")) for d in "nwes"},
+             nxt=L("default") if mode in ("l3", "l3k") else L("l3"), here=lid, sp=0),
         {"id": "K_LOPT", "text": "*Menu*", "sp": 1, "width": 70},
     ]
+    per, com, que, exc, col = (pkey(n, sp) for n in ("period", "comma", "question", "excl", "colon"))
+    # space: tap = space, ↓ = delete the last word (Keyman ignores flicks on K_BKSP); ← ↑ → = colon, or in
+    # sitelen pona ← [ → ] start and end a cartouche (names), ↑ colon
+    space_fl = ({"w": {"id": "T_cart_open", "text": "["}, "n": {"id": col[0], "text": col[1]},
+                 "e": {"id": "T_cart_close", "text": "]"}} if sp else
+                {d: {"id": col[0], "text": col[1]} for d in ("w", "n", "e")})
     right = [
         {"id": "K_BKSP", "text": "*BkSp*", "sp": 1, "width": 70},
-        # space: tap = space, ↓ = delete the last word (Keyman ignores flicks on K_BKSP), ← ↑ → = colon
         {"id": "T_space", "text": "␣", "sp": 1, "width": 70,
-         "flick": {**{d: {"id": "T_colon", "text": P["T_colon"][1]} for d in ("w", "n", "e")},
-                   "s": {"id": "T_delword", "text": "⌫"}}},
-        {"id": "T_period", "text": P["T_period"][1], "sp": 1, "width": 70,
-         "flick": {"w": {"id": "T_comma", "text": P["T_comma"][1]}, "n": {"id": "T_question", "text": "?"},
-                   "s": {"id": "T_excl", "text": "!"}}},
+         "flick": {**space_fl, "s": {"id": "T_delword", "text": "⌫"}}},
+        {"id": per[0], "text": per[1], "sp": 1, "width": 70,
+         "flick": {"w": {"id": com[0], "text": com[1]}, "n": {"id": que[0], "text": "?"},
+                   "s": {"id": exc[0], "text": "!"}}},
         {"id": "K_ENTER", "text": "*Enter*", "sp": 1, "width": 70},
     ]
-    rows = [{"id": r + 1, "key": [left[r]] + [wordkey(keys12[r*3+c], word_next, mode == "abc") for c in range(3)] + [right[r]]}
+    if sp and mode in ("l3", "l3k"):
+        keys12 = keys12[:9] + CTRL_ROW
+    rows = [{"id": r + 1, "key": [left[r]] + [wordkey(keys12[r*3+c], word_next, mode == "abc", sp) for c in range(3)] + [right[r]]}
             for r in range(4)]
     return {"id": lid, "row": rows}
 
 g = lambda l: [k["w"] for k in LAYOUT[l]]
-LAYERS = [layer("default", g(0), "l1"), layer("l2", g(1), "l2"), layer("l2k", g(1), "l2k"),
-          layer("l3", g(2), "l3"), layer("l3k", g(2), "l3k"), layer("abc", ABC, "abc")]
+LAYERS = [layer(m, keys, sp) for sp in (False, True)
+          for m, keys in (("default", g(0)), ("l2", g(1)), ("l2k", g(1)), ("l3", g(2)), ("l3k", g(2)), ("abc", ABC))]
 plat = {"font": FONT, "fontsize": "1.2em", "layer": LAYERS, "defaultHint": "none"}
 json.dump({"phone": plat, "tablet": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), "w"),
           ensure_ascii=False, indent=1)
@@ -153,9 +175,10 @@ json.dump({"phone": plat, "tablet": plat}, open(os.path.join(SRC, ID + ".keyman-
 # ---- rules
 words = sorted({w for l in LAYOUT for k in l for w in k["w"] if w})
 letters = "abcdefghijklmnopqrstuvwxyz"
-name = "Sitelen Pona (nasin Luka Pona, UCSUR)" if UCSUR else "nasin Luka Pona"
+name = "nasin Luka Pona"
 out = []; w = out.append
-w(f"c {name}: a flick keyboard for toki pona. One tap or flick types one whole word.")
+w(f"c {name}: a flick keyboard for toki pona. One tap or flick types one whole word,")
+w("c in Latin letters or as a sitelen pona character (UCSUR).")
 w("c Generated from data/layout.json by scripts/make_keyman.py in https://github.com/shakessalmon/nasin-Luka-Pona")
 w(f"store(&NAME) '{name}'")
 w("store(&COPYRIGHT) '© shakessalmon'")
@@ -165,59 +188,71 @@ w("store(&TARGETS) 'mobile tablet'")
 w(f"store(&LAYOUTFILE) '{ID}.keyman-touch-layout'")
 w(f"store(&KMW_EMBEDCSS) '{ID}.css'")
 w("")
-w("begin Unicode > use(main)")
+w("c the output the keyboard was last switched to: '1' = sitelen pona; kept between uses")
+w("store(spmode) '0'")
 w("")
+w("begin Unicode > use(main)")
+w("begin NewContext > use(newcontext)")
+w("")
+w("c sitelen pona characters, and the control characters (cartouche, long glyph)")
+w("store(spchar) " + " ".join(kmn_char(x) for x in words) + " " + " ".join(c for c, _ in CTRL.values()))
+w("store(full_stop) U+3002 U+FE01")
+w("store(comma) U+3001 U+FE01")
 w("c characters after which a Latin word or a name needs a space first")
-w("store(nonspace) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:;' '\"' \"'()-~*%@#/&_\"")
+w("store(nonspace) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:;' '\"' \"'()-~*%@#/&_\" "
+  "U+3002 U+3001 U+FE01 outs(spchar)")
 w(f"store(lower) '{letters}'")
 w(f"store(upper) '{letters.upper()}'")
 w(f"store(letter) '{letters}{letters.upper()}'")
 w("store(mark) '.,?!:'")
-if UCSUR:
-    w("store(glyphs) " + " ".join(kmn_char(x) for x in words))
-    w("store(full_stop) U+3002 U+FE01")
-    w("store(comma) U+3001 U+FE01")
+w("")
+w("c a new text field opens in the output last used")
+w("group(newcontext) readonly")
+w("if(spmode = '1') > layer('s_default')")
 w("")
 w("group(main) using keys")
 w("")
-if UCSUR:
-    w("c words: the sitelen pona character, written without spaces as in other sitelen pona text")
-    for x in words:
-        w(f"+ [T_{x}] > {kmn_char(x)}")
-else:
-    w("c words: a space before the word if needed, and one after it")
-    for x in words:
-        w(f"any(nonspace) + [T_{x}] > context ' {x} '")
-        w(f"+ [T_{x}] > '{x} '")
+w("c switching the output (the layer comes from the touch layout)")
+w("+ [T_to_sp] > set(spmode = '1') save(spmode)")
+w("+ [T_to_lat] > set(spmode = '0') save(spmode)")
+w("")
+w("c Latin words: a space before the word if needed, and one after it")
+for x in words:
+    w(f"any(nonspace) + [T_{x}] > context ' {x} '")
+    w(f"+ [T_{x}] > '{x} '")
+w("")
+w("c sitelen pona words: the character, written without spaces as in other sitelen pona text")
+for x in words:
+    w(f"+ [T_sp_{x}] > {kmn_char(x)}")
+for k, (c, _) in CTRL.items():
+    w(f"+ [{k}] > {c}")
 w("")
 w("c ABC: a letter that starts a word is capitalized (names are)")
 for c in letters:
     w(f"any(nonspace) + [T_l_{c}] > context '{c}'")
     w(f"+ [T_l_{c}] > '{c.upper()}'")
-for s, i in SYM_ID.items():
-    w(f"+ [T_s_{i}] > " + ("'\"'" if s == '"' else ('"\'"' if s == "'" else f"'{s}'")))
+for s_, i in SYM_ID.items():
+    w(f"+ [T_s_{i}] > " + ("'\"'" if s_ == '"' else ('"\'"' if s_ == "'" else f"'{s_}'")))
 w("any(lower) + [T_case] > index(upper, 1)")
 w("any(upper) + [T_case] > index(lower, 1)")
 w("+ [T_case] > nul")
 w("")
-if UCSUR:
-    w("c punctuation; backspacing over the full stop or the comma deletes both of its characters")
-    for k in ("T_period", "T_comma", "T_question", "T_excl", "T_colon"):
-        w(f"+ [{k}] > {P[k][0]}")
-    w("outs(full_stop) + [K_BKSP] > nul")
-    w("outs(comma) + [K_BKSP] > nul")
-else:
-    w("c punctuation goes right after the word: drop the space that was added")
-    for k in ("T_period", "T_comma", "T_question", "T_excl", "T_colon"):
-        w(f"' ' + [{k}] > {P[k][0]} ' '")
-        w(f"+ [{k}] > {P[k][0]} ' '")
+w("c Latin punctuation goes right after the word: drop the space that was added")
+for n in PUNCT:
+    lat = PUNCT[n][0]
+    w(f"' ' + [T_{n}] > '{lat}' ' '")
+    w(f"+ [T_{n}] > '{lat}' ' '")
+w("c sitelen pona punctuation; backspacing over the full stop or the comma deletes both of its characters")
+for n in PUNCT:
+    w(f"+ [T_sp_{n}] > {PUNCT[n][1]}")
+w("outs(full_stop) + [K_BKSP] > nul")
+w("outs(comma) + [K_BKSP] > nul")
 w("+ [T_space] > ' '")
 w("")
-w("c space ↓: delete the last word" + (" (one character), punctuation mark or name" if UCSUR else " and its space"))
-if UCSUR:
-    w("any(glyphs) + [T_delword] > nul")
-    w("outs(full_stop) + [T_delword] > nul")
-    w("outs(comma) + [T_delword] > nul")
+w("c space ↓: delete the last word and its space, punctuation mark, name or sitelen pona character")
+w("any(spchar) + [T_delword] > nul")
+w("outs(full_stop) + [T_delword] > nul")
+w("outs(comma) + [T_delword] > nul")
 for n in range(15, 0, -1):                       # kijetesantakalu is the longest word at 15 letters
     ctx = " ".join(["any(letter)"] * n)
     w(f"{ctx} any(mark) ' ' + [T_delword] > nul")  # a word with the punctuation after it
@@ -245,7 +280,9 @@ def flick_css():
                 if "flick" not in k or k["id"] in ("T_l2", "T_l3", "T_back2", "T_back3"):
                     continue                              # those flicks only keep the layer open
                 for d, sub in k["flick"].items():
-                    if k["id"] == "T_space" and d in ("n", "e"):
+                    if k["id"] == "T_abc" and d != "n":
+                        continue                          # every flick switches the output; one label shows it
+                    if k["id"] == "T_space" and d in ("n", "e") and not lay["id"].startswith("s_"):
                         continue                          # the space key shows one colon (left) and the word delete (down)
                     sel = where[d].format(lay["id"] + "-" + k["id"])
                     used[d].append(sel)
@@ -295,18 +332,32 @@ def tables():
     return "\n".join(h)
 
 BODY = f"""<p>A flick keyboard for toki pona, modeled on the Japanese 12-key flick pad.
-One tap or one flick types one whole word{" as a sitelen pona character (UCSUR)" if UCSUR else ""}.</p>
+One tap or one flick types one whole word, in Latin letters (sitelen Lasina) or as a sitelen pona character (UCSUR).</p>
 <ul>
 <li>Tap a key for the word in the middle; flick left, up, right or down for the words around it.
 The small glyphs around each key show its flicks.</li>
 <li>Related words share a key, and most words sit in the direction their glyph points
 (mi ↓, sina ↑, ona ←, lili ← / suli →).</li>
-<li>Left column: ABC (letters for names) · layer 2 · layer 3 · next keyboard.
+<li>Left column: ABC (letters for names; flick it to switch the output) · layer 2 · layer 3 · next keyboard.
 Tap layer 2 or 3 for one word, then the keyboard goes back to layer 1; flick the key to keep the layer open.</li>
 <li>Right column: backspace · space (flick ↓ to delete the last word; ←, ↑ or → for a colon) ·
 punctuation (tap for a full stop; ← comma, ↑ question mark, ↓ exclamation mark) · enter.</li>
+<li>Flick the ABC key any way to switch between Latin letters and sitelen pona.
+The name of the other script shows above the key: <span class="sp">{glyph("sitelen")}{glyph("pona")}</span> (sitelen pona) or lasina.
+A new text field opens in the output you used last.</li>
 </ul>
-{"<p>sitelen pona text needs a font that supports the UCSUR encoding to appear correctly in other apps.</p>" if UCSUR else ""}
+<h2>sitelen pona</h2>
+<p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it (such as nasin nanpa)
+to appear correctly in other apps. Words are written without spaces.</p>
+<ul>
+<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and → <b>]</b> to end it; ↑ colon.</li>
+<li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}}</b> <b>]</b> to end.</li>
+<li>Tap <b>(</b> after a glyph to start its long form, and <b>)</b> after the words under it.
+This works with pi, a, alasa, anu, awen, kama, ken, kepeken, lon, nanpa, open, pini, sona, tawa, wile and n
+in nasin nanpa. Example: pi ( lukin pona ).</li>
+<li>Tap <b>{{</b> to start the reverse long form, and <b>}}</b> before la.
+Example: {{ tenpo ni }} la.</li>
+</ul>
 <p>Source and the web version: <a href="https://github.com/shakessalmon/nasin-Luka-Pona">github.com/shakessalmon/nasin-Luka-Pona</a>.
 Made by jan Sake and ilo Claude. Font: nasin nanpa by jan Itan (MIT License).</p>
 <h2>Layout</h2>
@@ -339,4 +390,4 @@ END;
   require_once('header.php');
 ?>
 {BODY}""")
-print(ID, "words", len(words), "layers", [l["id"] for l in LAYERS], "rules", sum(1 for l in out if ">" in l), "ucsur" if UCSUR else "latin")
+print(ID, "words", len(words), "layers", [l["id"] for l in LAYERS], "rules", sum(1 for l in out if ">" in l))

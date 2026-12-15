@@ -53,7 +53,8 @@ With a free Apple ID the app stops working after 7 days. Press Run in Xcode agai
 ## Keyman keyboard
 
 `keyman/` has nasin Luka Pona as a [Keyman](https://keyman.com) keyboard, for the free Keyman apps on iPhone, iPad and Android.
-Like the app, it shows sitelen pona glyphs on the keys and types Latin letters. See [keyman/README.md](keyman/README.md).
+Like the app, it shows sitelen pona glyphs on the keys and types Latin letters;
+flick its ABC key to type sitelen pona (UCSUR) with cartouches and long glyphs. See [keyman/README.md](keyman/README.md).
 
 ## Android keyboard
 
@@ -75,7 +76,7 @@ TalkBack support (reading the keys aloud) is not done yet.
 - [x] iOS keyboard extension (Swift) — first version, needs testing on a device
 - [x] Android keyboard (Kotlin) — first version, needs testing on a device
 - [x] Keyman keyboard — tested in the Keyman iPhone app
-- [ ] Optional output of sitelen pona (UCSUR) instead of Latin text
+- [ ] Optional output of sitelen pona (UCSUR) instead of Latin text (done in the Keyman keyboard)
 
 ## Repository layout
 
