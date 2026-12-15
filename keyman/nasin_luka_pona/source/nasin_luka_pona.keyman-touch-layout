@@ -2488,10 +2488,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -2931,10 +2927,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -3343,10 +3335,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -3737,10 +3725,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -3889,6 +3873,11 @@
         "text": "[",
         "nextlayer": "s_default",
         "flick": {
+         "n": {
+          "id": "T_sp_colon",
+          "text": ":",
+          "nextlayer": "s_default"
+         },
          "e": {
           "id": "T_cart_close",
           "text": "]",
@@ -4094,10 +4083,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -4233,6 +4218,10 @@
         "id": "T_cart_open",
         "text": "[",
         "flick": {
+         "n": {
+          "id": "T_sp_colon",
+          "text": ":"
+         },
          "e": {
           "id": "T_cart_close",
           "text": "]"
@@ -4392,10 +4381,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -7075,10 +7060,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -7518,10 +7499,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -7930,10 +7907,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -8324,10 +8297,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -8476,6 +8445,11 @@
         "text": "[",
         "nextlayer": "s_default",
         "flick": {
+         "n": {
+          "id": "T_sp_colon",
+          "text": ":",
+          "nextlayer": "s_default"
+         },
          "e": {
           "id": "T_cart_close",
           "text": "]",
@@ -8681,10 +8655,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },
@@ -8820,6 +8790,10 @@
         "id": "T_cart_open",
         "text": "[",
         "flick": {
+         "n": {
+          "id": "T_sp_colon",
+          "text": ":"
+         },
          "e": {
           "id": "T_cart_close",
           "text": "]"
@@ -8979,10 +8953,6 @@
           "text": "["
          },
          "n": {
-          "id": "T_sp_colon",
-          "text": ":"
-         },
-         "e": {
           "id": "T_cart_close",
           "text": "]"
          },

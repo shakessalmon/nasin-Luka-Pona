@@ -24,14 +24,17 @@ The name of the other script shows above the key: <span class="sp">󱥠󱥔</spa
 A new text field opens in the output you used last.</li>
 </ul>
 <h2>sitelen pona</h2>
-<p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it (such as nasin nanpa)
-to appear correctly in other apps. Words are written without spaces.</p>
+<p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it to appear correctly.
+This package includes nasin nanpa (UCSUR version) for the text: the Keyman app shows its text in it,
+and can install it on the device for other apps. Words are written without spaces.</p>
 <ul>
-<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and → <b>]</b> to end it; ↑ colon.</li>
-<li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}</b> <b>]</b> to end.</li>
+<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and ↑ <b>]</b> to end it.</li>
+<li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}</b> <b>]</b> to end.
+Flick its <b>[</b> key ↑ for a colon.</li>
 <li>Tap <b>(</b> after a glyph to start its long form, and <b>)</b> after the words under it.
 This works with pi, a, alasa, anu, awen, kama, ken, kepeken, lon, nanpa, open, pini, sona, tawa, wile and n
-in nasin nanpa. Example: pi ( lukin pona ).</li>
+in nasin nanpa. Example: pi ( lukin pona ). Other fonts have other long glyphs:
+sitelen seli kiwen, for example, also stretches ala, forward, back or both ways ({ wile } ala ( wile )).</li>
 <li>Tap <b>{</b> to start the reverse long form, and <b>}</b> before la.
 Example: { tenpo ni } la.</li>
 </ul>

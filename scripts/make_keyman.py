@@ -15,7 +15,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap = argparse.ArgumentParser()
 ap.add_argument("keyboard_dir")
-ap.add_argument("--version", default="0.8")
+ap.add_argument("--version", default="0.9")
 args = ap.parse_args()
 KB = args.keyboard_dir.rstrip("/")
 ID = os.path.basename(KB)
@@ -51,19 +51,24 @@ CTRL = {"T_cart_open": ("U+F1990", "["), "T_cart_close": ("U+F1991", "]"),
         "T_long_open": ("U+F1997", "("), "T_long_close": ("U+F1998", ")"),
         "T_rev_open": ("U+F199A", "{"), "T_rev_close": ("U+F199B", "}")}
 CTRL_ID = {lab: k for k, (_, lab) in CTRL.items()}
-# In sitelen pona, the empty bottom row of layer 3 has them: tap ( { [ to start, flick → ) } ] to end
-CTRL_ROW = [["(", "", "", ")", ""], ["{", "", "", "}", ""], ["[", "", "", "]", ""]]
+# In sitelen pona, the empty bottom row of layer 3 has them: tap ( { [ to start, flick → ) } ] to end; and the colon
+CTRL_ROW = [["(", "", "", ")", ""], ["{", "", "", "}", ""], ["[", "", ":", "]", ""]]
 
 def kid(s, letters=False, sp=False):
     if s == "case": return "T_case"
     if letters and len(s) == 1 and s.isalpha(): return "T_l_" + s   # a, e, n and o are also words
     if s in WORDS: return ("T_sp_" if sp else "T_") + s
     if sp and s in CTRL_ID: return CTRL_ID[s]
+    if sp and s == ":": return "T_sp_colon"
     return "T_s_" + SYM_ID[s]
 
-# ---- font: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap, from fonts/nasin-nanpa-subset.otf
-def make_font():
-    f = TTFont(os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), recalcTimestamp=False)   # same file on every run
+# ---- fonts: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap.
+# The key labels use the subset (fonts/nasin-nanpa-subset.otf, embedded in the CSS too). The text uses the whole
+# UCSUR-only nasin nanpa (no Latin ligatures, so Latin text stays Latin), with its cartouches and long glyphs:
+# the package's display font, which the Keyman app shows its text in and offers to install on the device.
+DISPLAY_SRC, DISPLAY_FILE = "fonts/nasin-nanpa-4.0.2-UCSUR.otf", "nasin-nanpa-UCSUR.ttf"
+def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=FONT_FILE):
+    f = TTFont(src, recalcTimestamp=False)   # same file on every run
     gs, order = f.getGlyphSet(), f.getGlyphOrder()
     glyf = newTable("glyf"); glyf.glyphOrder = order; glyf.glyphs = {}
     for name in order:
@@ -84,19 +89,21 @@ def make_font():
     f.sfntVersion = "\x00\x01\x00\x00"
     # The subset only has supplementary-plane characters, so it had format 12 tables only; most fonts also
     # carry a format 4 table, so add one with a space.
-    f.setGlyphOrder(f.getGlyphOrder() + ["space"])
-    f["glyf"].glyphs["space"] = Glyph(); f["glyf"].glyphOrder = f.getGlyphOrder()
-    f["hmtx"].metrics["space"] = (f["head"].unitsPerEm // 2, 0)
-    mapping = dict(f.getBestCmap()); mapping[0x20] = "space"
+    if "space" not in f.getGlyphOrder():
+        f.setGlyphOrder(f.getGlyphOrder() + ["space"])
+        f["glyf"].glyphs["space"] = Glyph(); f["glyf"].glyphOrder = f.getGlyphOrder()
+        f["hmtx"].metrics["space"] = (f["head"].unitsPerEm // 2, 0)
+    mapping = dict(f.getBestCmap()); mapping.setdefault(0x20, "space")
+    f["cmap"].tables = [t for t in f["cmap"].tables if t.format != 4]
     for t in f["cmap"].tables:
-        if t.format == 12: t.cmap[0x20] = "space"
+        if t.format == 12: t.cmap.setdefault(0x20, "space")
     for plat, enc in ((0, 3), (3, 1)):
         t = cmap_format_4(4); t.platformID, t.platEncID, t.language = plat, enc, 0
         t.cmap = {cp: g for cp, g in mapping.items() if cp <= 0xFFFF}
         f["cmap"].tables.append(t)
     f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID, t.format))
     buf = io.BytesIO(); f.save(buf)
-    open(os.path.join(SRC, FONT_FILE), "wb").write(buf.getvalue())
+    open(os.path.join(SRC, dst), "wb").write(buf.getvalue())
     return buf.getvalue()
 
 # ---- touch layout
@@ -146,9 +153,8 @@ def layer(mode, keys12, sp):
     ]
     per, com, que, exc, col = (pkey(n, sp) for n in ("period", "comma", "question", "excl", "colon"))
     # space: tap = space, ↓ = delete the last word (Keyman ignores flicks on K_BKSP); ← ↑ → = colon, or in
-    # sitelen pona ← [ → ] start and end a cartouche (names), ↑ colon
-    space_fl = ({"w": {"id": "T_cart_open", "text": "["}, "n": {"id": col[0], "text": col[1]},
-                 "e": {"id": "T_cart_close", "text": "]"}} if sp else
+    # sitelen pona ← [ ↑ ] start and end a cartouche (names); not → on this edge column, it is hard to flick
+    space_fl = ({"w": {"id": "T_cart_open", "text": "["}, "n": {"id": "T_cart_close", "text": "]"}} if sp else
                 {d: {"id": col[0], "text": col[1]} for d in ("w", "n", "e")})
     right = [
         {"id": "K_BKSP", "text": "*BkSp*", "sp": 1, "width": 70},
@@ -306,6 +312,7 @@ def flick_css():
     return "/* flick labels */\n" + "\n".join(head + rules) + "\n"
 
 data = base64.b64encode(make_font()).decode()
+make_font(os.path.join(ROOT, DISPLAY_SRC), DISPLAY_FILE)
 open(os.path.join(SRC, ID + ".css"), "w").write(f"""/* The sitelen pona key labels use this embedded font (nasin nanpa by jan Itan, MIT License). */
 @font-face {{
   font-family: "{FONT}";
@@ -347,14 +354,17 @@ The name of the other script shows above the key: <span class="sp">{glyph("sitel
 A new text field opens in the output you used last.</li>
 </ul>
 <h2>sitelen pona</h2>
-<p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it (such as nasin nanpa)
-to appear correctly in other apps. Words are written without spaces.</p>
+<p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it to appear correctly.
+This package includes nasin nanpa (UCSUR version) for the text: the Keyman app shows its text in it,
+and can install it on the device for other apps. Words are written without spaces.</p>
 <ul>
-<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and → <b>]</b> to end it; ↑ colon.</li>
-<li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}}</b> <b>]</b> to end.</li>
+<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and ↑ <b>]</b> to end it.</li>
+<li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}}</b> <b>]</b> to end.
+Flick its <b>[</b> key ↑ for a colon.</li>
 <li>Tap <b>(</b> after a glyph to start its long form, and <b>)</b> after the words under it.
 This works with pi, a, alasa, anu, awen, kama, ken, kepeken, lon, nanpa, open, pini, sona, tawa, wile and n
-in nasin nanpa. Example: pi ( lukin pona ).</li>
+in nasin nanpa. Example: pi ( lukin pona ). Other fonts have other long glyphs:
+sitelen seli kiwen, for example, also stretches ala, forward, back or both ways ({{ wile }} ala ( wile )).</li>
 <li>Tap <b>{{</b> to start the reverse long form, and <b>}}</b> before la.
 Example: {{ tenpo ni }} la.</li>
 </ul>

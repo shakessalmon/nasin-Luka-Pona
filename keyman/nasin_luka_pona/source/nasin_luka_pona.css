@@ -471,6 +471,7 @@
 .kmw-key#s_l3-T_sp_sin::before,
 .kmw-key#s_l3-T_sp_pu::before,
 .kmw-key#s_l3-T_sp_period::before,
+.kmw-key#s_l3-T_cart_open::before,
 .kmw-key#s_l3k-T_abc::before,
 .kmw-key#s_l3k-T_sp_insa::before,
 .kmw-key#s_l3k-T_sp_poki::before,
@@ -481,6 +482,7 @@
 .kmw-key#s_l3k-T_sp_sin::before,
 .kmw-key#s_l3k-T_sp_pu::before,
 .kmw-key#s_l3k-T_sp_period::before,
+.kmw-key#s_l3k-T_cart_open::before,
 .kmw-key#s_abc-T_l_h::before,
 .kmw-key#s_abc-T_space::before,
 .kmw-key#s_abc-T_l_t::before,
@@ -778,7 +780,6 @@
 #s_default-T_sp_ala .kmw-key-text::after,
 #s_default-T_sp_toki .kmw-key-text::after,
 #s_default-T_sp_wile .kmw-key-text::after,
-#s_default-T_space .kmw-key-text::after,
 #s_default-T_sp_pana .kmw-key-text::after,
 #s_default-T_sp_pona .kmw-key-text::after,
 #s_default-T_sp_mute .kmw-key-text::after,
@@ -791,7 +792,6 @@
 #s_l2-T_sp_telo .kmw-key-text::after,
 #s_l2-T_sp_kule .kmw-key-text::after,
 #s_l2-T_sp_sijelo .kmw-key-text::after,
-#s_l2-T_space .kmw-key-text::after,
 #s_l2-T_sp_kulupu .kmw-key-text::after,
 #s_l2-T_sp_olin .kmw-key-text::after,
 #s_l2-T_sp_kalama .kmw-key-text::after,
@@ -801,7 +801,6 @@
 #s_l2k-T_sp_telo .kmw-key-text::after,
 #s_l2k-T_sp_kule .kmw-key-text::after,
 #s_l2k-T_sp_sijelo .kmw-key-text::after,
-#s_l2k-T_space .kmw-key-text::after,
 #s_l2k-T_sp_kulupu .kmw-key-text::after,
 #s_l2k-T_sp_olin .kmw-key-text::after,
 #s_l2k-T_sp_kalama .kmw-key-text::after,
@@ -809,7 +808,6 @@
 #s_l3-T_sp_poki .kmw-key-text::after,
 #s_l3-T_sp_utala .kmw-key-text::after,
 #s_l3-T_sp_len .kmw-key-text::after,
-#s_l3-T_space .kmw-key-text::after,
 #s_l3-T_sp_meso .kmw-key-text::after,
 #s_l3-T_long_open .kmw-key-text::after,
 #s_l3-T_rev_open .kmw-key-text::after,
@@ -818,7 +816,6 @@
 #s_l3k-T_sp_poki .kmw-key-text::after,
 #s_l3k-T_sp_utala .kmw-key-text::after,
 #s_l3k-T_sp_len .kmw-key-text::after,
-#s_l3k-T_space .kmw-key-text::after,
 #s_l3k-T_sp_meso .kmw-key-text::after,
 #s_l3k-T_long_open .kmw-key-text::after,
 #s_l3k-T_rev_open .kmw-key-text::after,
@@ -826,7 +823,6 @@
 #s_abc-T_l_s .kmw-key-text::after,
 #s_abc-T_l_n .kmw-key-text::after,
 #s_abc-T_l_h .kmw-key-text::after,
-#s_abc-T_space .kmw-key-text::after,
 #s_abc-T_l_t .kmw-key-text::after,
 #s_abc-T_l_i .kmw-key-text::after,
 #s_abc-T_case .kmw-key-text::after,
@@ -1086,8 +1082,7 @@
 #s_default-T_sp_wile .kmw-key-text::after { content: "\F1961 "; }
 .kmw-key#s_default-T_sp_wile::after { content: "\F194E "; }
 #s_default-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_default-T_space::before { content: "\3A "; }
-#s_default-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_default-T_space::before { content: "\5D "; }
 .kmw-key#s_default-T_space::after { content: "\232B "; }
 #s_default-T_sp_pana .kmw-key-text::before { content: "\F1949 "; }
 .kmw-key#s_default-T_sp_pana::before { content: "\F1913 "; }
@@ -1137,8 +1132,7 @@
 #s_l2-T_sp_sijelo .kmw-key-text::after { content: "\F192D "; }
 .kmw-key#s_l2-T_sp_sijelo::after { content: "\F1943 "; }
 #s_l2-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_l2-T_space::before { content: "\3A "; }
-#s_l2-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_l2-T_space::before { content: "\5D "; }
 .kmw-key#s_l2-T_space::after { content: "\232B "; }
 #s_l2-T_sp_kulupu .kmw-key-text::before { content: "\F1931 "; }
 .kmw-key#s_l2-T_sp_kulupu::before { content: "\F1933 "; }
@@ -1182,8 +1176,7 @@
 #s_l2k-T_sp_sijelo .kmw-key-text::after { content: "\F192D "; }
 .kmw-key#s_l2k-T_sp_sijelo::after { content: "\F1943 "; }
 #s_l2k-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_l2k-T_space::before { content: "\3A "; }
-#s_l2k-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_l2k-T_space::before { content: "\5D "; }
 .kmw-key#s_l2k-T_space::after { content: "\232B "; }
 #s_l2k-T_sp_kulupu .kmw-key-text::before { content: "\F1931 "; }
 .kmw-key#s_l2k-T_sp_kulupu::before { content: "\F1933 "; }
@@ -1222,8 +1215,7 @@
 #s_l3-T_sp_esun .kmw-key-text::before { content: "\F1932 "; }
 .kmw-key#s_l3-T_sp_esun::before { content: "\F1985 "; }
 #s_l3-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_l3-T_space::before { content: "\3A "; }
-#s_l3-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_l3-T_space::before { content: "\5D "; }
 .kmw-key#s_l3-T_space::after { content: "\232B "; }
 #s_l3-T_sp_sin .kmw-key-text::before { content: "\F1978 "; }
 .kmw-key#s_l3-T_sp_sin::before { content: "\F1983 "; }
@@ -1235,6 +1227,7 @@
 .kmw-key#s_l3-T_sp_period::after { content: "\21 "; }
 #s_l3-T_long_open .kmw-key-text::after { content: "\29 "; }
 #s_l3-T_rev_open .kmw-key-text::after { content: "\7D "; }
+.kmw-key#s_l3-T_cart_open::before { content: "\3A "; }
 #s_l3-T_cart_open .kmw-key-text::after { content: "\5D "; }
 .kmw-key#s_l3k-T_abc::before { content: "lasina"; }
 #s_l3k-T_sp_insa .kmw-key-text::before { content: "\F1938 "; }
@@ -1255,8 +1248,7 @@
 #s_l3k-T_sp_esun .kmw-key-text::before { content: "\F1932 "; }
 .kmw-key#s_l3k-T_sp_esun::before { content: "\F1985 "; }
 #s_l3k-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_l3k-T_space::before { content: "\3A "; }
-#s_l3k-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_l3k-T_space::before { content: "\5D "; }
 .kmw-key#s_l3k-T_space::after { content: "\232B "; }
 #s_l3k-T_sp_sin .kmw-key-text::before { content: "\F1978 "; }
 .kmw-key#s_l3k-T_sp_sin::before { content: "\F1983 "; }
@@ -1268,6 +1260,7 @@
 .kmw-key#s_l3k-T_sp_period::after { content: "\21 "; }
 #s_l3k-T_long_open .kmw-key-text::after { content: "\29 "; }
 #s_l3k-T_rev_open .kmw-key-text::after { content: "\7D "; }
+.kmw-key#s_l3k-T_cart_open::before { content: "\3A "; }
 #s_l3k-T_cart_open .kmw-key-text::after { content: "\5D "; }
 #s_abc-T_l_s .kmw-key-text::after { content: "w"; }
 .kmw-key#s_abc-T_l_s::after { content: "j"; }
@@ -1281,8 +1274,7 @@
 .kmw-key#s_abc-T_l_h::after { content: "x"; }
 #s_abc-T_l_a .kmw-key-text::before { content: "l"; }
 #s_abc-T_space .kmw-key-text::before { content: "\5B "; }
-.kmw-key#s_abc-T_space::before { content: "\3A "; }
-#s_abc-T_space .kmw-key-text::after { content: "\5D "; }
+.kmw-key#s_abc-T_space::before { content: "\5D "; }
 .kmw-key#s_abc-T_space::after { content: "\232B "; }
 .kmw-key#s_abc-T_l_t::before { content: "v"; }
 #s_abc-T_l_t .kmw-key-text::after { content: "c"; }
