@@ -27,7 +27,7 @@ L2 = [
  ("Surfaces & holes",["selo","","nena","","lupa"]),
  ("Senses",          ["kalama","kute","","oko",""]),
  ("Life & death",    ["moli","unpa","misikeke","",""]),
- ("Heat",            ["seli","","","","lete"]),
+ ("Heat",            ["seli","lete","","",""]),
 ]
 L3 = [
  ("Position",        ["insa","monsi","poka","sinpin","anpa"]),
