@@ -18,8 +18,9 @@ Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise
 - `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers for each output
   (layer 1; layers 2 and 3 for one word or kept open; ABC), named `default`, `l2`, ... and `s_default`, `s_l2`, ...
 - `source/nasin_luka_pona.css`: the font, embedded, and the small flick labels around each key
-- `source/nasin-nanpa-subset.ttf`: the font for the key labels, as TrueType
-- `source/nasin-nanpa-UCSUR.ttf`: the font for the text (display font), from `fonts/nasin-nanpa-4.0.2-UCSUR.otf`
+- `source/nasin-nanpa-UCSUR.ttf`: the package's font (OSK and display font), from `fonts/nasin-nanpa-4.0.2-UCSUR.otf`.
+  The key labels also use `fonts/nasin-nanpa-subset.otf`, embedded in the CSS; it is not a separate file,
+  because two font files both named "nasin-nanpa" inside cannot be installed together on Windows.
 - `source/welcome.htm`, `source/help/nasin_luka_pona.php`: help with the layout tables
 
 The other files (`.kps`, `.kpj`, `README.md`, `HISTORY.md`, `LICENSE.md`, `readme.htm`) are written by hand.

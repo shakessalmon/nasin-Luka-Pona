@@ -15,7 +15,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap = argparse.ArgumentParser()
 ap.add_argument("keyboard_dir")
-ap.add_argument("--version", default="0.9")
+ap.add_argument("--version", default="0.10")
 args = ap.parse_args()
 KB = args.keyboard_dir.rstrip("/")
 ID = os.path.basename(KB)
@@ -27,10 +27,10 @@ WORDS = {w["word"]: w for w in json.load(open(os.path.join(ROOT, "data/words.jso
 glyph = lambda w: chr(int(WORDS[w]["ucsur"][2:], 16))
 kmn_char = lambda w: WORDS[w]["ucsur"]          # "U+F1934" is also kmn syntax
 
-# The font is embedded in the keyboard as CSS (&KMW_EMBEDCSS) under this family name: the Keyman iPhone app
-# did not always show the package's font file (tofu), and the embedded copy does not depend on it.
+# The key labels use a subset of nasin nanpa embedded in the keyboard as CSS (&KMW_EMBEDCSS) under this family
+# name: the Keyman iPhone app did not always show the package's font file (tofu), and the embedded copy does not
+# depend on it. It is not a file in the package, so it is never installed as a font.
 FONT = "nasin-luka-pona-glyphs"
-FONT_FILE = "nasin-nanpa-subset.ttf"
 DIRS = ["w", "n", "e", "s"]                    # flick slots 1..4 = left, up, right, down
 
 # sronhatie (Thumb-Key's English layout) with 4-way flicks, as in the app
@@ -63,11 +63,12 @@ def kid(s, letters=False, sp=False):
     return "T_s_" + SYM_ID[s]
 
 # ---- fonts: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap.
-# The key labels use the subset (fonts/nasin-nanpa-subset.otf, embedded in the CSS too). The text uses the whole
-# UCSUR-only nasin nanpa (no Latin ligatures, so Latin text stays Latin), with its cartouches and long glyphs:
-# the package's display font, which the Keyman app shows its text in and offers to install on the device.
+# The embedded key label font is fonts/nasin-nanpa-subset.otf. The package has one font file: the whole
+# UCSUR-only nasin nanpa (no Latin ligatures, so Latin text stays Latin), with its cartouches and long glyphs.
+# It is the OSK font and the display font, which the Keyman app shows its text in and offers to install.
+# (Two font files would both be named "nasin-nanpa" inside, and Windows cannot install both.)
 DISPLAY_SRC, DISPLAY_FILE = "fonts/nasin-nanpa-4.0.2-UCSUR.otf", "nasin-nanpa-UCSUR.ttf"
-def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=FONT_FILE):
+def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=None):
     f = TTFont(src, recalcTimestamp=False)   # same file on every run
     gs, order = f.getGlyphSet(), f.getGlyphOrder()
     glyf = newTable("glyf"); glyf.glyphOrder = order; glyf.glyphs = {}
@@ -103,7 +104,8 @@ def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=FONT_F
         f["cmap"].tables.append(t)
     f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID, t.format))
     buf = io.BytesIO(); f.save(buf)
-    open(os.path.join(SRC, dst), "wb").write(buf.getvalue())
+    if dst:
+        open(os.path.join(SRC, dst), "wb").write(buf.getvalue())
     return buf.getvalue()
 
 # ---- touch layout
@@ -175,7 +177,8 @@ g = lambda l: [k["w"] for k in LAYOUT[l]]
 LAYERS = [layer(m, keys, sp) for sp in (False, True)
           for m, keys in (("default", g(0)), ("l2", g(1)), ("l2k", g(1)), ("l3", g(2)), ("l3k", g(2)), ("abc", ABC))]
 plat = {"font": FONT, "fontsize": "1.2em", "layer": LAYERS, "defaultHint": "none"}
-json.dump({"phone": plat, "tablet": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), "w"),
+# one layout: Keyman uses the phone layout on tablets too
+json.dump({"phone": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), "w"),
           ensure_ascii=False, indent=1)
 
 # ---- rules
@@ -190,7 +193,7 @@ w(f"store(&NAME) '{name}'")
 w("store(&COPYRIGHT) '© shakessalmon'")
 w("store(&VERSION) '17.0'")
 w(f"store(&KEYBOARDVERSION) '{args.version}'")
-w("store(&TARGETS) 'mobile tablet'")
+w("store(&TARGETS) 'mobile'")
 w(f"store(&LAYOUTFILE) '{ID}.keyman-touch-layout'")
 w(f"store(&KMW_EMBEDCSS) '{ID}.css'")
 w("")
