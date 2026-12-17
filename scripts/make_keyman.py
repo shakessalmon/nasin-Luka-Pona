@@ -188,7 +188,7 @@ w(f"c {name}: a flick keyboard for toki pona. One tap or flick types one whole w
 w("c in Latin letters or as a sitelen pona character (UCSUR).")
 w("c Generated from data/layout.json by scripts/make_keyman.py in https://github.com/shakessalmon/nasin-Luka-Pona")
 w(f"store(&NAME) '{name}'")
-w("store(&COPYRIGHT) '© shakessalmon'")
+w("store(&COPYRIGHT) '© 2026 Hayate Sasafuchi'")
 w("store(&VERSION) '17.0'")
 w(f"store(&KEYBOARDVERSION) '{args.version}'")
 w("store(&TARGETS) 'mobile'")
