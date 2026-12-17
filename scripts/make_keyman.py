@@ -38,28 +38,30 @@ ABC = [["s","","","w","j"],["r","","","","g"],["o","u","","","b"],["n","","","m"
        ["t","","v","c",""],["i","","f","z",""],["e","d","y","",""],["case","-","~","*","%"],["'","\"","(",")",""],["@","#","/","&","_"]]
 SYM_ID = {"-":"hyphen","~":"tilde","*":"star","%":"percent","'":"apos","\"":"quote","(":"lparen",")":"rparen",
           "@":"at","#":"hash","/":"slash","&":"amp","_":"under"}
-# punctuation key [tap, left, up, (right unused), down] and the space key's colon: (Latin output, label),
-# (sitelen pona output, label). sitelen pona text uses the ideographic full stop and comma with variation
-# selector 1, as the other sitelen pona keyboards do.
-PUNCT = {"period": (".", "U+3002 U+FE01", "。"), "comma": (",", "U+3001 U+FE01", "、"),
-         "question": ("?", "'?'", "?"), "excl": ("!", "'!'", "!"), "colon": (":", "':'", ":")}
-def pkey(name, sp):                              # (key id, label)
-    lat, _, lab = PUNCT[name]
-    return ("T_sp_" + name, lab) if sp else ("T_" + name, lat)
+# Latin punctuation: the punctuation key [tap, left, up, (right unused), down] and the space key's colon
+PUNCT = {"period": ".", "comma": ",", "question": "?", "excl": "!", "colon": ":"}
+# sitelen pona punctuation: key id -> (output, label). The middle dot and the colon are sitelen pona's own
+# (UCSUR), which keep a cartouche going around them; quotes are corner brackets; the space is the wide
+# ideographic space.
+SP_PUNCT = {"T_sp_dot": ("U+F199C", "\U000F199C"), "T_sp_colon": ("U+F199D", "\U000F199D"),
+            "T_quote_open": ("U+300C", "「"), "T_quote_close": ("U+300D", "」"),
+            "T_sp_question": ("'?'", "?"), "T_sp_excl": ("'!'", "!"), "T_sp_space": ("U+3000", "␣")}
 # sitelen pona control characters (UCSUR), labelled with the characters the nasin nanpa font uses for them
 CTRL = {"T_cart_open": ("U+F1990", "["), "T_cart_close": ("U+F1991", "]"),
         "T_long_open": ("U+F1997", "("), "T_long_close": ("U+F1998", ")"),
         "T_rev_open": ("U+F199A", "{"), "T_rev_close": ("U+F199B", "}")}
 CTRL_ID = {lab: k for k, (_, lab) in CTRL.items()}
-# In sitelen pona, the empty bottom row of layer 3 has them: tap ( { [ to start, flick → ) } ] to end; and the colon
-CTRL_ROW = [["(", "", "", ")", ""], ["{", "", "", "}", ""], ["[", "", ":", "]", ""]]
+# In sitelen pona, the empty bottom row of layer 3 has them: tap ( { [ to start, flick → ) } ] to end;
+# and ↑ ? and !
+CTRL_ROW = [["(", "", "?", ")", ""], ["{", "", "!", "}", ""], ["[", "", "", "]", ""]]
 
 def kid(s, letters=False, sp=False):
     if s == "case": return "T_case"
     if letters and len(s) == 1 and s.isalpha(): return "T_l_" + s   # a, e, n and o are also words
     if s in WORDS: return ("T_sp_" if sp else "T_") + s
     if sp and s in CTRL_ID: return CTRL_ID[s]
-    if sp and s == ":": return "T_sp_colon"
+    if sp and s == "?": return "T_sp_question"
+    if sp and s == "!": return "T_sp_excl"
     return "T_s_" + SYM_ID[s]
 
 # ---- font: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap.
@@ -151,18 +153,23 @@ def layer(mode, keys12, sp):
              nxt=L("default") if mode in ("l3", "l3k") else L("l3"), here=lid, sp=0),
         {"id": "K_LOPT", "text": "*Menu*", "sp": 1, "width": 70},
     ]
-    per, com, que, exc, col = (pkey(n, sp) for n in ("period", "comma", "question", "excl", "colon"))
-    # space: tap = space, ↓ = delete the last word (Keyman ignores flicks on K_BKSP); ← ↑ → = colon, or in
-    # sitelen pona ← [ ↑ ] start and end a cartouche (names); not → on this edge column, it is hard to flick
-    space_fl = ({"w": {"id": "T_cart_open", "text": "["}, "n": {"id": "T_cart_close", "text": "]"}} if sp else
-                {d: {"id": col[0], "text": col[1]} for d in ("w", "n", "e")})
+    k = lambda i, t=None: {"id": i, "text": t if t is not None else SP_PUNCT[i][1]}
+    if sp:
+        # space: tap = ideographic space, ← [ ↑ ] start and end a cartouche (names), ↓ = delete the last word;
+        # not → on this edge column, it is hard to flick.
+        # punctuation: tap = middle dot, ← 「 ↑ 」 quotes, ↓ colon (? and ! are on layer 3)
+        space = {**k("T_sp_space"), "flick": {"w": k("T_cart_open", "["), "n": k("T_cart_close", "]")}}
+        punct = {**k("T_sp_dot"), "flick": {"w": k("T_quote_open"), "n": k("T_quote_close"), "s": k("T_sp_colon")}}
+    else:
+        # space: tap = space, ↓ = delete the last word (Keyman ignores flicks on K_BKSP), ← ↑ → = colon
+        # punctuation: tap = full stop, ← comma, ↑ question mark, ↓ exclamation mark
+        space = {**k("T_space", "␣"), "flick": {d: k("T_colon", ":") for d in ("w", "n", "e")}}
+        punct = {**k("T_period", "."), "flick": {"w": k("T_comma", ","), "n": k("T_question", "?"), "s": k("T_excl", "!")}}
+    space["flick"]["s"] = k("T_delword", "⌫")
     right = [
         {"id": "K_BKSP", "text": "*BkSp*", "sp": 1, "width": 70},
-        {"id": "T_space", "text": "␣", "sp": 1, "width": 70,
-         "flick": {**space_fl, "s": {"id": "T_delword", "text": "⌫"}}},
-        {"id": per[0], "text": per[1], "sp": 1, "width": 70,
-         "flick": {"w": {"id": com[0], "text": com[1]}, "n": {"id": que[0], "text": "?"},
-                   "s": {"id": exc[0], "text": "!"}}},
+        {**space, "sp": 1, "width": 70},
+        {**punct, "sp": 1, "width": 70},
         {"id": "K_ENTER", "text": "*Enter*", "sp": 1, "width": 70},
     ]
     if sp and mode in ("l3", "l3k"):
@@ -201,13 +208,12 @@ w("")
 w("begin Unicode > use(main)")
 w("begin NewContext > use(newcontext)")
 w("")
-w("c sitelen pona characters, and the control characters (cartouche, long glyph)")
-w("store(spchar) " + " ".join(kmn_char(x) for x in words) + " " + " ".join(c for c, _ in CTRL.values()))
-w("store(full_stop) U+3002 U+FE01")
-w("store(comma) U+3001 U+FE01")
+w("c sitelen pona characters, the control characters (cartouche, long glyph) and punctuation but the space")
+w("store(spchar) " + " ".join(kmn_char(x) for x in words) + " " + " ".join(c for c, _ in CTRL.values())
+  + " U+F199C U+F199D U+300C U+300D")
 w("c characters after which a Latin word or a name needs a space first")
 w("store(nonspace) 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:;' '\"' \"'()-~*%@#/&_\" "
-  "U+3002 U+3001 U+FE01 outs(spchar)")
+  "outs(spchar)")
 w(f"store(lower) '{letters}'")
 w(f"store(upper) '{letters.upper()}'")
 w(f"store(letter) '{letters}{letters.upper()}'")
@@ -245,21 +251,17 @@ w("any(upper) + [T_case] > index(lower, 1)")
 w("+ [T_case] > nul")
 w("")
 w("c Latin punctuation goes right after the word: drop the space that was added")
-for n in PUNCT:
-    lat = PUNCT[n][0]
+for n, lat in PUNCT.items():
     w(f"' ' + [T_{n}] > '{lat}' ' '")
     w(f"+ [T_{n}] > '{lat}' ' '")
-w("c sitelen pona punctuation; backspacing over the full stop or the comma deletes both of its characters")
-for n in PUNCT:
-    w(f"+ [T_sp_{n}] > {PUNCT[n][1]}")
-w("outs(full_stop) + [K_BKSP] > nul")
-w("outs(comma) + [K_BKSP] > nul")
 w("+ [T_space] > ' '")
+w("c sitelen pona punctuation and space")
+for i, (o, _) in SP_PUNCT.items():
+    w(f"+ [{i}] > {o}")
 w("")
 w("c space ↓: delete the last word and its space, punctuation mark, name or sitelen pona character")
 w("any(spchar) + [T_delword] > nul")
-w("outs(full_stop) + [T_delword] > nul")
-w("outs(comma) + [T_delword] > nul")
+w("U+3000 + [T_delword] > nul")
 for n in range(15, 0, -1):                       # kijetesantakalu is the longest word at 15 letters
     ctx = " ".join(["any(letter)"] * n)
     w(f"{ctx} any(mark) ' ' + [T_delword] > nul")  # a word with the punctuation after it
@@ -289,7 +291,7 @@ def flick_css():
                 for d, sub in k["flick"].items():
                     if k["id"] == "T_abc" and d != "n":
                         continue                          # every flick switches the output; one label shows it
-                    if k["id"] == "T_space" and d in ("n", "e") and not lay["id"].startswith("s_"):
+                    if k["id"] == "T_space" and d in ("n", "e"):
                         continue                          # the space key shows one colon (left) and the word delete (down)
                     sel = where[d].format(lay["id"] + "-" + k["id"])
                     used[d].append(sel)
@@ -359,9 +361,12 @@ A new text field opens in the output you used last.</li>
 This package includes nasin nanpa (UCSUR version) for the text: the Keyman app shows its text in it,
 and can install it on the device for other apps. Words are written without spaces.</p>
 <ul>
-<li>Cartouche (for a name): flick the space key ← <b>[</b> to start it and ↑ <b>]</b> to end it.</li>
+<li>Space key: tap for the ideographic space (a wide space); flick ← <b>[</b> to start a cartouche (for a name)
+and ↑ <b>]</b> to end it; ↓ deletes the last character.</li>
+<li>Punctuation key: tap for the sitelen pona middle dot; flick ← <b>「</b> and ↑ <b>」</b> for quotes,
+↓ for the sitelen pona colon. The middle dot and the colon keep a cartouche going around them.</li>
 <li>Long glyphs: the bottom row of layer 3 has <b>(</b> <b>{{</b> <b>[</b>; tap to start, flick → for <b>)</b> <b>}}</b> <b>]</b> to end.
-Flick its <b>[</b> key ↑ for a colon.</li>
+Flick its first two keys ↑ for <b>?</b> and <b>!</b>.</li>
 <li>Tap <b>(</b> after a glyph to start its long form, and <b>)</b> after the words under it.
 This works with pi, a, alasa, anu, awen, kama, ken, kepeken, lon, nanpa, open, pini, sona, tawa, wile and n
 in nasin nanpa. Example: pi ( lukin pona ). Other fonts have other long glyphs:
