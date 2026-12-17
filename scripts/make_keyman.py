@@ -5,7 +5,7 @@
 # flicking the ABC key switches between the two. Each has its own set of layers: "default", "l2", ... and
 # "s_default", "s_l2", ... with the same keys.
 # Needs fontTools (pip install fonttools). Build the package afterwards with kmc (see keyman/README.md).
-import argparse, base64, html, io, json, os
+import argparse, html, io, json, os
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
@@ -27,10 +27,10 @@ WORDS = {w["word"]: w for w in json.load(open(os.path.join(ROOT, "data/words.jso
 glyph = lambda w: chr(int(WORDS[w]["ucsur"][2:], 16))
 kmn_char = lambda w: WORDS[w]["ucsur"]          # "U+F1934" is also kmn syntax
 
-# The key labels use a subset of nasin nanpa embedded in the keyboard as CSS (&KMW_EMBEDCSS) under this family
-# name: the Keyman iPhone app did not always show the package's font file (tofu), and the embedded copy does not
-# depend on it. It is not a file in the package, so it is never installed as a font.
-FONT = "nasin-luka-pona-glyphs"
+# The keys use the package's font, which each Keyman app loads under its own family name: "<id>__osk" on iOS, the
+# file name without its extension on Android, the keyboard's font family on the web. The flick labels around the
+# keys (CSS) name all three, because the up and down labels do not inherit the key label's font.
+FONT_FAMILIES = f'"{ID}__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif'
 DIRS = ["w", "n", "e", "s"]                    # flick slots 1..4 = left, up, right, down
 
 # sronhatie (Thumb-Key's English layout) with 4-way flicks, as in the app
@@ -62,13 +62,12 @@ def kid(s, letters=False, sp=False):
     if sp and s == ":": return "T_sp_colon"
     return "T_s_" + SYM_ID[s]
 
-# ---- fonts: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap.
-# The embedded key label font is fonts/nasin-nanpa-subset.otf. The package has one font file: the whole
-# UCSUR-only nasin nanpa (no Latin ligatures, so Latin text stays Latin), with its cartouches and long glyphs.
-# It is the OSK font and the display font, which the Keyman app shows its text in and offers to install.
-# (Two font files would both be named "nasin-nanpa" inside, and Windows cannot install both.)
+# ---- font: TrueType outlines (Keyman's docs expect .ttf) and a basic cmap.
+# The package has one font file: the whole UCSUR-only nasin nanpa (no Latin ligatures, so Latin text stays Latin),
+# with its cartouches and long glyphs. It is the OSK font (the keys) and the display font, which the Keyman app
+# shows its text in and offers to install.
 DISPLAY_SRC, DISPLAY_FILE = "fonts/nasin-nanpa-4.0.2-UCSUR.otf", "nasin-nanpa-UCSUR.ttf"
-def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=None):
+def make_font(src, dst):
     f = TTFont(src, recalcTimestamp=False)   # same file on every run
     gs, order = f.getGlyphSet(), f.getGlyphOrder()
     glyf = newTable("glyf"); glyf.glyphOrder = order; glyf.glyphs = {}
@@ -104,8 +103,7 @@ def make_font(src=os.path.join(ROOT, "fonts/nasin-nanpa-subset.otf"), dst=None):
         f["cmap"].tables.append(t)
     f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID, t.format))
     buf = io.BytesIO(); f.save(buf)
-    if dst:
-        open(os.path.join(SRC, dst), "wb").write(buf.getvalue())
+    open(os.path.join(SRC, dst), "wb").write(buf.getvalue())
     return buf.getvalue()
 
 # ---- touch layout
@@ -176,7 +174,7 @@ def layer(mode, keys12, sp):
 g = lambda l: [k["w"] for k in LAYOUT[l]]
 LAYERS = [layer(m, keys, sp) for sp in (False, True)
           for m, keys in (("default", g(0)), ("l2", g(1)), ("l2k", g(1)), ("l3", g(2)), ("l3k", g(2)), ("abc", ABC))]
-plat = {"font": FONT, "fontsize": "1.2em", "layer": LAYERS, "defaultHint": "none"}
+plat = {"fontsize": "1.2em", "layer": LAYERS, "defaultHint": "none"}
 # one layout: Keyman uses the phone layout on tablets too
 json.dump({"phone": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), "w"),
           ensure_ascii=False, indent=1)
@@ -301,7 +299,7 @@ def flick_css():
     # invisible centering strut that the other keys keep.
     # Sizes follow each key's height (container query units): the Keyman app sets the keyboard height, and on
     # an iPhone the keys are flat. The glyph takes the middle band and the labels the edges, so they do not meet.
-    common = (f'position: absolute; font-family: "{FONT}", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; '
+    common = (f'position: absolute; font-family: {FONT_FAMILIES}; font-size: 0.5em; font-size: 20cqh; line-height: 1; '
               'opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; '
               'display: block; height: auto; max-width: none; vertical-align: baseline;')
     place = {"n": "top: 6cqh; left: 0; right: 0; text-align: center;",
@@ -314,18 +312,18 @@ def flick_css():
     head += [",\n".join(used[d]) + " {\n  " + common + " " + place[d] + "\n}" for d in "nswe" if used[d]]
     return "/* flick labels */\n" + "\n".join(head + rules) + "\n"
 
-data = base64.b64encode(make_font()).decode()
 make_font(os.path.join(ROOT, DISPLAY_SRC), DISPLAY_FILE)
-open(os.path.join(SRC, ID + ".css"), "w").write(f"""/* The sitelen pona key labels use this embedded font (nasin nanpa by jan Itan, MIT License). */
-@font-face {{
-  font-family: "{FONT}";
-  src: url(data:font/ttf;base64,{data}) format("truetype");
-}}
-/* Not !important: keys whose labels use Keyman's own icon font (backspace, enter, globe) set it inline and keep it. */
-.kmw-key-text, .kmw-keytip-cap, .kmw-keytip-tip {{
-  font-family: "{FONT}", sans-serif;
-}}
-""" + flick_css())
+# Keys with Latin labels (ABC, the letters): the package's font has no Latin letters, so name a sans-serif font
+# rather than fall back to the browser's default (a serif).
+LATIN_CSS = """/* Latin key labels */
+.kmw-key[id$="-T_abc"] .kmw-key-text,
+.kmw-key[id*="-T_l_"] .kmw-key-text,
+.kmw-key[id*="-T_s_"] .kmw-key-text,
+.kmw-key[id$="-T_case"] .kmw-key-text {
+  font-family: sans-serif;
+}
+"""
+open(os.path.join(SRC, ID + ".css"), "w").write(LATIN_CSS + flick_css())
 
 # ---- help: welcome.htm (in the package) and help/ID.php (help.keyman.com), with the layout as tables
 DIRNAME = ["tap", "←", "↑", "→", "↓"]
@@ -378,8 +376,8 @@ Made by jan Sake and ilo Claude. Font: nasin nanpa by jan Itan (MIT License).</p
 """
 STYLE = f"""p, li, table {{ font: 11pt sans-serif; }}
 th, td {{ padding: 2px 1em 2px 0; text-align: left; }}
-@font-face {{ font-family: "{FONT}"; src: url(data:font/ttf;base64,{data}) format("truetype"); }}
-.sp {{ font-family: "{FONT}"; font-size: 1.4em; }}"""
+.sp {{ font-family: "nasin-nanpa", sans-serif; font-size: 1.4em; }}"""
+# welcome.htm is in the package next to the font file; the help page on help.keyman.com names the font only
 open(os.path.join(SRC, "welcome.htm"), "w").write(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -387,6 +385,7 @@ open(os.path.join(SRC, "welcome.htm"), "w").write(f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{name}</title>
 <style>
+@font-face {{ font-family: "nasin-nanpa"; src: url({DISPLAY_FILE}) format("truetype"); }}
 {STYLE}
 </style>
 </head>

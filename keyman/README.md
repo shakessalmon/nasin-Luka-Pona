@@ -17,10 +17,10 @@ Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise
 - `source/nasin_luka_pona.kmn`: the rules (words with their spaces, punctuation, delete word, ABC)
 - `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers for each output
   (layer 1; layers 2 and 3 for one word or kept open; ABC), named `default`, `l2`, ... and `s_default`, `s_l2`, ...
-- `source/nasin_luka_pona.css`: the font, embedded, and the small flick labels around each key
+- `source/nasin_luka_pona.css`: the small flick labels around each key
 - `source/nasin-nanpa-UCSUR.ttf`: the package's font (OSK and display font), from `fonts/nasin-nanpa-4.0.2-UCSUR.otf`.
-  The key labels also use `fonts/nasin-nanpa-subset.otf`, embedded in the CSS; it is not a separate file,
-  because two font files both named "nasin-nanpa" inside cannot be installed together on Windows.
+  The keyboards repository asks for one font file (two files both named "nasin-nanpa" inside cannot be installed
+  together on Windows) and no font embedded in the CSS or the help page.
 - `source/welcome.htm`, `source/help/nasin_luka_pona.php`: help with the layout tables
 
 The other files (`.kps`, `.kpj`, `README.md`, `HISTORY.md`, `LICENSE.md`, `readme.htm`) are written by hand.
@@ -49,6 +49,8 @@ and open it in Keyman with "Install From File". To replace an earlier version, r
 - Keyman ignores flicks on special (dark) keys that switch layers, so the layer keys are ordinary keys.
 - Keyman ignores flicks and long presses on the backspace key, and every layer needs it,
   so "delete word" is the down flick on the space key.
-- The iPhone app did not always show the package's font file (tofu), so the font is embedded in the CSS.
+- Each Keyman app loads the package's font under its own family name (`nasin_luka_pona__osk` on iOS,
+  `nasin-nanpa-UCSUR` on Android, `nasin-nanpa` on the web); the CSS for the flick labels names all three.
+- Do not name a font on a key or in the touch layout: the app has not loaded a font by that name, and the key shows tofu.
 - Keyman's layouts allow one hint per key; the four flick labels use CSS on Keyman's key elements,
   sized by each key's height. A future Keyman version could change those elements.
