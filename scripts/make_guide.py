@@ -9,21 +9,26 @@ LAYOUT = json.load(open(ROOT / "data/layout.json"))
 UCSUR = {w["word"]: chr(int(w["ucsur"][2:], 16)) for w in json.load(open(ROOT / "data/words.json"))}
 FONT = ROOT / "fonts/nasin-nanpa-4.0.2-UCSUR.otf"
 MARK = {"[": "\U000F1990", "]": "\U000F1991", "·": "\U000F199C", ":": "\U000F199D", "(": "\U000F1997", ")": "\U000F1998", "_": "\u3000"}
+TICK = .2                      # top of those lines below the baseline, in em
+ARROWS = "⇦⇧⇨⇩"
 W, H = 1200, 1156
 INK, MUTED, BG, ACC, SOFT = "#1d2226", "#59636c", "#eef0f2", "#1f6f5c", "#d5e8e1"      # colors of the web version
 BOARD, KEY, SIDE = "#333333", "#777777", "#555555"                                    # and of the Keyman keyboard
 
 def sp(s):
     """toki pona words -> sitelen pona; [ ] cartouche, · middle dot, ( ) long glyph, _ wide space"""
-    return "".join(MARK.get(t) or UCSUR[t] for t in s.split())
+    return "".join(t if t in ARROWS else MARK.get(t) or UCSUR[t] for t in s.split())
 
 out = []
 def rect(x, y, w, h, fill, r=9, stroke="none", sw=0):
     out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
 def text(x, y, s, size, fill=INK, anchor="start", weight=400, glyphs=False, opacity=1):
     fam = "SP" if glyphs else "Inter, sans-serif"
+    s = html.escape(s).replace("  ", "\u2003")
+    for a in ARROWS:                                          # flick arrows: hollow, so that they do not look like ni
+        s = s.replace(a, f'<tspan font-family="DejaVu Sans" font-weight="700" fill="{ACC}">{a}</tspan>')
     out.append(f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
-               f'text-anchor="{anchor}" opacity="{opacity}">{html.escape(s)}</text>')
+               f'text-anchor="{anchor}" opacity="{opacity}">{s}</text>')
 def centered(cx, cy, s, size, fill, glyphs=True, opacity=1, weight=400):
     text(cx, cy + size * (0.38 if glyphs else 0.36), s, size, fill, "middle", weight, glyphs, opacity)
 def line(pts, color=ACC, sw=2.5, arrow=False, dot=False):
@@ -38,6 +43,19 @@ def icon(name, cx, cy, s=1, color="#fff", sw=3):
          "space": '<path d="M-13 -5 V5 H13 V-5"/>'}[name]
     out.append(f'<g transform="translate({cx} {cy}) scale({s})" fill="none" stroke="{color}" stroke-width="{sw}" '
                f'stroke-linecap="round" stroke-linejoin="round">{d}</g>')
+
+def name_ticks(x, y, size, n):
+    """n small lines under each of the three glyphs in the cartouche of "ilo [ pu li ku ]", as newer versions of
+    nasin nanpa draw them"""
+    from fontTools.ttLib import TTFont
+    f = TTFont(FONT); adv = lambda ch: f["hmtx"][f.getBestCmap()[ord(ch)]][0] / f["head"].unitsPerEm * size
+    x += adv(UCSUR["ilo"]) + adv(MARK["["])
+    for w in ("pu", "li", "ku"):
+        mid = x + adv(UCSUR[w]) / 2
+        for k in range(n):
+            tx = mid + (k - (n - 1) / 2) * size * .2
+            line([(tx, y + TICK * size), (tx, y + (TICK + .08) * size)], INK, size * .1)
+        x += adv(UCSUR[w])
 
 # ---- keyboard geometry
 KX, KY, SW, MW, KH, G = 296, 452, 88, 132, 92, 10
@@ -59,13 +77,15 @@ def draw(lang):
         text(40, 88, "ilo Puliku", 54, weight=700)
         text(320, 86, "A flick keyboard for toki pona. One tap or flick types one word.", 25, MUTED)
     else:
-        text(40, 88, sp("ilo [ pu · li · ku · ]"), 52, glyphs=True)
-        text(500, 86, sp("nena wan la _ nimi wan li kama"), 38, MUTED, glyphs=True)
+        # the name in nasin sitelen kalama pi linja lili: the lines under a glyph count the letters to read (pu li ku)
+        text(40, 88, sp("ilo [ pu li ku ]"), 60, glyphs=True)
+        name_ticks(40, 88, 60, 2)
+        text(400, 86, sp("nena wan la _ nimi wan li kama"), 38, MUTED, glyphs=True)
 
     # one key, large, with its flicks
     word = LAYOUT[0][0]["w"]
     kx = colx[1] + MW / 2
-    cx, cy, S, D = kx, 262, 82, 92
+    cx, cy, S, D = kx, 262, 74, 97
     rect(cx - 150, cy - 144, 300, 288, "#ffffff", 18, ACC, 2.5)
     line([(kx, rowy[0] - 14), (kx, cy + 146)])
     for i, w in enumerate(word):
@@ -73,7 +93,8 @@ def draw(lang):
         hot = i == 4
         rect(x - S / 2, y - S / 2, S, S, ACC if hot else KEY, 10)
         centered(x, y - (10 if en else 0), UCSUR[w], 44 if en else 56, "#fff")
-        if en: text(x, y + S / 2 - 9, w, 17, "#fff", "middle", 600)
+        if i: text(cx + dx * D / 2, cy + dy * D / 2 + 7, " ⇦⇧⇨⇩"[i], 20, anchor="middle")
+        if en: text(x, y + S / 2 - 8, w, 17, "#fff", "middle", 600)
 
     tx = 660
     say(tx, 186, "Tap a key for the word in the middle.", "o luka e nena la _ nimi insa li kama", 25, weight=600)
@@ -82,14 +103,11 @@ def draw(lang):
         text(tx, 236, sp("ni _ o luka"), 34, MUTED, glyphs=True)
     say(tx, 288 if en else 300, "Flick for a word around it.", "o tawa e luka la _ nimi poka li kama", 25, weight=600)
     if en:
-        text(tx, 322, "Flick down: mi.  Left: ona.  Up: sina.  Right: jan.", 22, MUTED)
+        text(tx, 324, "⇩ mi    ⇦ ona    ⇧ sina    ⇨ jan", 23)
         text(tx, 366, "If a glyph points somewhere, flick that way.", 22, MUTED)
     else:
         for i, x in ((4, 0), (1, 118), (2, 236), (3, 354)):
-            ax, ay = tx + x + 14, 344
-            dx, dy = OFF[i]
-            line([(ax - dx * 13, ay - dy * 13), (ax + dx * 11, ay + dy * 11)], ACC, 4, arrow=True)
-            text(ax + 24, ay + 15, UCSUR[word[i]], 40, glyphs=True)
+            text(tx + x, 358, " ⇦⇧⇨⇩"[i] + UCSUR[word[i]], 40, glyphs=True)
 
     # keyboard
     rect(KX - 14, KY - 14, KW + 28, KBH + 28, BOARD, 18)
@@ -136,23 +154,23 @@ def draw(lang):
         note("l", 2, "Page 3", "Tap: for one word", "Flick: stay there")
         note("l", 3, "Next keyboard")
         note("r", 0, "Delete a letter")
-        note("r", 1, "Space", "Flick down:", "delete a word")
-        note("r", 2, "Punctuation", "Flick for a comma,", "? and !")
+        note("r", 1, "Space", "Flick ⇩ to", "delete a word")
+        note("r", 2, "Punctuation", "⇦ comma", "⇧ ?    ⇩ !")
         note("r", 3, "New line")
     else:
-        note("l", 0, "nimi jan", "o tawa _ sitelen ante")
+        note("l", 0, "nimi jan", "o tawa _ sitelen li ante")
         note("l", 1, "lipu nanpa tu", "o luka _ nimi wan", "o tawa _ awen")
         note("l", 2, "lipu nanpa tu wan", "o luka _ nimi wan", "o tawa _ awen")
-        note("l", 3, "ilo ante")
+        note("l", 3, "ilo nena ante")
         note("r", 0, "sitelen wan li weka")
-        note("r", 1, "lupa", "[ nimi jan ]", "o tawa anpa _ weka")
+        note("r", 1, "lupa", "⇦ [ nimi jan ] ⇧", "⇩ nimi wan li weka")
         note("r", 2, "sitelen lili")
-        note("r", 3, "linja sin")
+        note("r", 3, "toki li tawa anpa")
 
     # a sentence, step by step
     y = KY + KBH + 52
     rect(40, y, W - 80, 214, "#ffffff", 18)
-    say(68, y + 46, "Try it", "o pali", 25, weight=700)
+    say(68, y + 46, "Try it", "o alasa kepeken", 25, weight=700)
     steps = [("mi", 0, 4), ("toki", 4, 0), ("pona", 7, 0)]
     x = 68
     for w, n, slot in steps:
@@ -167,13 +185,13 @@ def draw(lang):
             centered(px, py, UCSUR[s], 23 if i else 40, "#fff", True, 1 if hot or not i else .6)
         x += 140
         if en:
-            text(x + 14, y + 122, "Flick down" if slot else "Tap", 20, MUTED); text(x + 14, y + 152, w, 26, weight=700)
+            text(x + 14, y + 122, "Flick ⇩" if slot else "Tap", 20, MUTED); text(x + 14, y + 152, w, 26, weight=700)
         else:
-            if slot: line([(x + 32, y + 88), (x + 32, y + 112)], ACC, 4, arrow=True)
+            if slot: text(x + 14, y + 114, "⇩", 36)
             else: text(x + 14, y + 114, UCSUR["luka"], 32, MUTED, glyphs=True)
             text(x + 12, y + 170, UCSUR[w], 44, glyphs=True)
-        x += (134 if slot else 88) if en else 90
-    ax = x + 14 if en else x + 40
+        x += (108 if slot else 92) if en else 90
+    ax = x + 26 if en else x + 40
     line([(ax, y + 128), (ax + 44, y + 128)], ACC, 4, arrow=True)
     if en: text(ax + 66, y + 139, "mi toki pona", 32, weight=700)
     else: text(ax + 84, y + 152, sp("mi toki pona"), 64, glyphs=True)
