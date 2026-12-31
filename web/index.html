@@ -80,6 +80,7 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent);
 .key.side.punc .d.pu .s2 { font-size: 0.95rem; }
 .key.side.punc.abc .c { font-size: 0.95rem; }
 .key.side.punc.abc .d { font-size: 0.6rem; }
+.key.side.on .d { color: var(--hot-fg); }
 .key.side.punc.glyphs .c, .key.side.punc.glyphs .d { font-family: var(--sp); }
 .key.side small { display: block; font-size: 0.6rem; color: var(--muted); font-weight: 400; }
 .key.pressed { background: var(--accent-soft); }
@@ -156,6 +157,15 @@ const ABC = [
   {g:"", w:["t","","v","c",""]}, {g:"", w:["i","","f","z",""]}, {g:"", w:["e","d","y","",""]},
   {g:"", w:["a/A","-","~","*","%"]}, {g:"", w:["'","\"","(",")",""]}, {g:"", w:["@","#","/","&","_"]},
 ];
+// ABC DEF ..., as on the Japanese kana keyboard; its last key has the Latin punctuation
+const ABCJ = [
+  {g:"", w:["@","#","/","&","_"]}, {g:"", w:["a","b","c","",""]}, {g:"", w:["d","e","f","",""]},
+  {g:"", w:["g","h","i","",""]}, {g:"", w:["j","k","l","",""]}, {g:"", w:["m","n","o","",""]},
+  {g:"", w:["p","q","r","s",""]}, {g:"", w:["t","u","v","",""]}, {g:"", w:["w","x","y","z",""]},
+  {g:"", w:["a/A","-","~","*","%"]}, {g:"", w:["'","\"","(",")",""]}, {g:"", w:[".",",","?","!",""]},
+];
+let abcj = false;                // false: sronhatie, true: ABC DEF ...
+try { abcj = localStorage.getItem("abc") === "abcj"; } catch (e) {}
 const SHIFT = "a/A";
 const PUNCT = [".", ",", "?", "", "!"];  // [tap, ←, ↑, →, ↓]; → is left empty at the screen edge, the colon is on the space key
 let mode = 0, labelSp = true;   // mode 0,1,2 = word layers, 3 = ABC
@@ -208,7 +218,7 @@ const T = {
       "Long glyph →": "sitelen suli →", "Long glyph ←": "sitelen suli ←", "Cartouche": "poki nimi",
     },
     abcHow: "nasin",
-    abc: "o sitelen e nimi jan kepeken sitelen Lasina. lupa li kama ala. nasin sitelen ni li tan ilo Thumb-Key (sronhatie): sitelen 9 pi kepeken mute li lon insa nena. sitelen nanpa wan pi nimi li kama suli, tan ni: nimi jan li open kepeken sitelen suli. nena a/A li ante e suli pi sitelen pini.",
+    abc: "o sitelen e nimi jan kepeken sitelen Lasina. lupa li kama ala. nasin sitelen ni li tan ilo Thumb-Key (sronhatie): sitelen 9 pi kepeken mute li lon insa nena. sitelen nanpa wan pi nimi li kama suli, tan ni: nimi jan li open kepeken sitelen suli. nena a/A li ante e suli pi sitelen pini. o tawa e luka lon nena «toki» la, nasin sitelen li ante: ABC DEF li sama ilo nena Nijon.",
     notes: `<div>sitelen li lukin tawa poka seme la, nimi li lon poka ni. «mi» li lon ↓, «sina» li lon ↑, «ona» li lon ←. «pona» li lon insa nena, «ike» (∩) li lon ↓. «lili» en «suli» li lon poka ante. lon nena pi nimi lon la, «insa» li lon insa, «sinpin» li lon →, «monsi» li lon ←, «anpa» li lon ↓. «tan» li lon ←, «tawa» li lon →.</div>
       <div>nena lon poka →: ⌫ (o luka: sitelen wan li weka. o awen luka: sitelen mute li weka. o tawa: nimi wan li weka) · ␣ (← ↑ → «:» ↓ nimi wan li weka) · . (← «,» ↑ «?» ↓ «!») · ⏎. nena lon poka ←: ABC · lipu nanpa tu (soweli) · lipu nanpa tu wan (poki) · ilo sitelen ante. lipu nanpa tu anu tu wan li open la, nena ona li jo e sitelen «toki», li tawa lipu nanpa wan.</div>
       <div>sina pana e sitelen pona la: ␣ (← [ ↑ ] li poki e nimi jan) · nena poka (insa: sike lili, ← 「 ↑ 」 ↓ sike lili tu) · lipu nanpa tu wan li jo e ( ) { } [ ] ? !. sitelen insa pi ( ) li kama suli.</div>
@@ -235,7 +245,7 @@ const T = {
     tap: "tap", letter: "1 letter", word: "1 word", keep: "Keep open",
     groups: {},
     abcHow: "How to use",
-    abc: "Type names letter by letter. No space is added automatically. The letters follow the sronhatie layout of Thumb-Key: the nine most common letters are taps, and the others are flicks toward the middle key. A letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter.",
+    abc: "Type names letter by letter. No space is added automatically. The letters follow the sronhatie layout of Thumb-Key: the nine most common letters are taps, and the others are flicks toward the middle key. A letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter. Flick the top left key for the other layout, ABC DEF as on Japanese phones; the page remembers your choice.",
     notes: `<div>Directions follow the glyphs. mi points down, sina points up and ona points left, so you flick that way. pona is the tap on its key and ike (∩) is down; lili and suli sit on opposite sides. In the Position key, insa (dot inside) is the tap, sinpin (dot in front) is right, monsi (dot behind) is left, anpa is down. tan (where you come from) is left and tawa (where you go) is right.</div>
       <div>Right column: ⌫ tap deletes a letter (hold to keep deleting), a flick in any direction deletes a word · space (← ↑ → “:”, ↓ deletes a word) · punctuation (tap “.”, ← “,”, ↑ “?”, ↓ “!”) · ⏎ return. Left column: ABC letters · layer 2 (soweli) · layer 3 (poki) · next keyboard. Tap layer 2 or 3 to type one word from it, then you are back on layer 1; flick the key instead to keep the layer open. While layer 2 or 3 is open, its key shows toki and takes you back to layer 1.</div>
       <div>When you type sitelen pona: space (← [ and ↑ ] start and end a cartouche, for names) · punctuation (tap: middle dot, ← 「, ↑ 」, ↓ colon) · the bottom row of layer 3 has ( ) and { } for long glyphs, [ ], ? and !. Other apps need a sitelen pona font to show these characters.</div>
@@ -384,6 +394,19 @@ function abcKey(){
   b.classList.add("abc");
   return b;
 }
+// on the ABC layer. tap: back to the words. Flick any way: the other ABC layout; its first keys show above
+function backKey(){
+  const other = abcj ? "SRO" : "ABC", face = labelSp ? `<span class="lk">${g("toki")}</span>` : `<span class="lw">toki</span>`;
+  const b = symbolKey([face, "", other, "", ""], ["back","abc","abc","abc","abc"], v => v === "back" ? go(0) : switchAbc(),
+    v => v === "back" ? wordPop("toki") : textPop(other), `Back to layer 1; flick for the ${other} letter layout`);
+  b.classList.add("abc", "on");
+  return b;
+}
+function switchAbc(){
+  abcj = !abcj;
+  try { localStorage.setItem("abc", abcj ? "abcj" : "abc"); } catch (e) {}
+  go(3);
+}
 function switchOut(){
   spOut = !spOut;
   try { localStorage.setItem("out", spOut ? "sp" : "latin"); } catch (e) {}
@@ -414,9 +437,9 @@ function build(){
   kb.classList.toggle("sp-mode", labelSp && mode < 3);
   $("layername").innerHTML = `<b>${t("names")[mode]}</b>` + (mode === 1 || mode === 2 ? t(layerLock ? "staysOpen" : "oneWord") : "") + (spOut ? t("spOut") : "");
   $("app").classList.toggle("sp-out", spOut);
-  const keys = mode < 3 ? layerKeys() : ABC;
+  const keys = mode < 3 ? layerKeys() : abcj ? ABCJ : ABC;
   const left = [
-    mode === 3 ? sideKey(labelSp ? `<span class="lk">${g("toki")}</span>` : `<span class="lw">toki</span>`, "", one(1), () => go(0), () => wordPop("toki"), true, "Back to layer 1") : abcKey(),
+    mode === 3 ? backKey() : abcKey(),
     layerKey(1),
     layerKey(2),
     sideKey(GLOBE, "", one(1), () => { $("status").textContent = t("globe"); },
@@ -442,7 +465,7 @@ function build(){
     b.innerHTML = `<span class="c">${slots[0] ? lab(slots[0]) : ""}</span>` +
       ["pl","pu","pr","pd"].map((d, j) => slots[j+1] ? `<span class="d ${d}">${lab(slots[j+1])}</span>` : "").join("");
     if (word) attachFlick(b, slots, v => { insertWord(v); if (mode !== 0 && !layerLock) go(0); }, wordPop, { guide: true });
-    else attachFlick(b, slots, v => v === SHIFT ? toggleCase() : insertLetter(v), v => textPop(v === SHIFT ? "Aa" : v), { guide: true });
+    else attachFlick(b, slots, v => v === SHIFT ? toggleCase() : PUNCT.includes(v) ? insertPunct(v) : insertLetter(v), v => textPop(v === SHIFT ? "Aa" : v), { guide: true });
     kb.appendChild(b);
     if (i % 3 === 2) kb.appendChild(right[(i - 2) / 3]);
   });
