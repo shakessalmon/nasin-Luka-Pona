@@ -5,7 +5,7 @@ One tap or one flick types one whole word.
 
 ![How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters, page 2, page 3, next keyboard. Right column: delete, space, punctuation, new line. Below: the words on pages 1, 2 and 3, and the two layouts of the ABC page.](docs/guide-en.png)
 
-*The picture shows the Keyman version. The web version works the same way. The iOS and Android apps type Latin letters only, have only the first ABC layout, and delete a word when you flick ⌫.*
+*The picture shows the Keyman version. The web version works the same way. The iOS and Android apps type Latin letters only, have only the first ABC layout, and delete a word when you flick ⌫, not the space key.*
 [The same picture in sitelen pona](docs/guide-sp.png)
 
 - **Tap** a key for the word in the middle; **flick** left, up, right or down for the words around it.
@@ -31,7 +31,7 @@ The full layout is in [`data/layout.json`](data/layout.json): each key lists `[t
 Side columns (like the iOS Japanese keyboard):
 
 - Left: ABC (letters for names, in the sronhatie layout from [Thumb-Key](https://github.com/dessalines/thumb-key); the first letter of a word is capitalized for you; in the web and Keyman versions, flick the top left key there for ABC DEF, as on Japanese phones) · layer 2 · layer 3 (tap = one word, flick = keep the layer open) · next keyboard
-- Right: ⌫ (tap = one letter, hold = keep deleting, flick = one word) · space (flick = `:`; in the web version, ↓ = delete a word) · punctuation (tap `.`, ← `,`, ↑ `?`, ↓ `!`) · return
+- Right: ⌫ (tap = one letter, hold = keep deleting) · space (flick = `:`, ↓ = delete a word) · punctuation (tap `.`, ← `,`, ↑ `?`, ↓ `!`) · return
 
 ## iOS keyboard
 
