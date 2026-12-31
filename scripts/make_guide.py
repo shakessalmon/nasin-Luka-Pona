@@ -14,7 +14,7 @@ FONT = ROOT / "fonts/nasin-nanpa-4.0.2-UCSUR.otf"
 MARK = {"[": "\U000F1990", "]": "\U000F1991", "·": "\U000F199C", ":": "\U000F199D", "(": "\U000F1997", ")": "\U000F1998", "_": "\u3000"}
 TICK = .2                      # top of those lines below the baseline, in em
 ARROWS = "⇦⇧⇨⇩"
-W, H = 1200, 1994
+W, H = 1200, 1860
 INK, MUTED, BG, ACC, SOFT = "#1d2226", "#59636c", "#eef0f2", "#1f6f5c", "#d5e8e1"      # colors of the web version
 BOARD, KEY, SIDE = "#333333", "#777777", "#555555"                                    # and of the Keyman keyboard
 
@@ -107,7 +107,6 @@ def draw(lang):
     say(tx, 288 if en else 300, "Flick for a word around it.", "o tawa e luka la _ nimi poka li kama", 25, weight=600)
     if en:
         text(tx, 324, "⇩ mi    ⇦ ona    ⇧ sina    ⇨ jan", 23)
-        text(tx, 366, "If a glyph points somewhere, flick that way.", 22, MUTED)
     else:
         for i, x in ((4, 0), (1, 118), (2, 236), (3, 354)):
             text(tx + x, 358, " ⇦⇧⇨⇩"[i] + UCSUR[word[i]], 40, glyphs=True)
@@ -145,30 +144,30 @@ def draw(lang):
         y = rowy[r] + KH / 2
         x, end = (edge - 38, "end") if side == "l" else (RX, "start")
         n = len(lines)
-        step, hs, ls = ((24, 23, 19) if len(lines) < 3 else (22, 22, 18)) if en else (27 if len(lines) > 1 else 34, 29, 24)
+        step, hs, ls = (24, 23, 19) if en else (27 if len(lines) > 1 else 34, 29, 24)
         y0 = y - (n * step) / 2 + hs * .36
         text(x, y0, head if en else sp(head), hs, weight=700, glyphs=glyphs, anchor=end)
         for i, l in enumerate(lines): text(x, y0 + (i + 1) * step + 2, l if en else sp(l), ls, MUTED, glyphs=glyphs, anchor=end)
         if side == "l": line([(edge - 26, y), (colx[0], y)], dot=True)
         else: line([(RX - 12, y), (colx[4] + SW, y)], dot=True)
     if en:
-        note("l", 0, "Letters", "Flick ⇧ to type", "sitelen pona (UCSUR)")
-        note("l", 1, "Page 2", "Tap: one word, then", "back to page 1", "Flick ⇧: stay there")
-        note("l", 2, "Page 3", "Tap: one word, then", "back to page 1", "Flick ⇧: stay there")
+        note("l", 0, "Letters", "⇧ sitelen pona", "(UCSUR)")
+        note("l", 1, "Page 2", "one word, then page 1", "⇧ stay on page 2")
+        note("l", 2, "Page 3", "one word, then page 1", "⇧ stay on page 3")
         note("l", 3, "Next keyboard")
-        note("r", 0, "Delete a letter")
-        note("r", 1, "Space", "Flick ⇩ to", "delete a word")
+        note("r", 0, "Delete")
+        note("r", 1, "Space", "⇦ colon", "⇩ delete a word")
         note("r", 2, "Punctuation", "⇦ comma", "⇧ ?    ⇩ !")
         note("r", 3, "New line")
     else:
         note("l", 0, "nimi jan", "⇧ sitelen lasina")
-        note("l", 1, "lipu nanpa tu", "o luka _ nimi wan", "⇧ awen")
-        note("l", 2, "lipu nanpa tu wan", "o luka _ nimi wan", "⇧ awen")
+        note("l", 1, "lipu nanpa tu", "nimi wan la lipu nanpa wan", "⇧ awen")
+        note("l", 2, "lipu nanpa tu wan", "nimi wan la lipu nanpa wan", "⇧ awen")
         note("l", 3, "ilo nena ante")
-        note("r", 0, "sitelen wan li weka")
-        note("r", 1, "lupa", "⇦ [ nimi jan ] ⇧", "⇩ nimi wan li weka")
-        note("r", 2, "sitelen lili")
-        note("r", 3, "toki li tawa anpa")
+        note("r", 0, "weka")
+        note("r", 1, "lupa", "⇦ [ nimi jan ] ⇧", "⇩ weka e nimi wan")
+        note("r", 2, "sitelen lili", "⇦ 「 _ ⇧ 」", "⇩ :")
+        note("r", 3, "tawa anpa")
 
     # a sentence, step by step
     y = KY + KBH + 52
@@ -199,13 +198,7 @@ def draw(lang):
     if en: text(ax + 66, y + 139, "mi toki pona", 32, weight=700)
     else: text(ax + 84, y + 152, sp("mi toki pona"), 64, glyphs=True)
     # how the words are divided
-    y += 214 + 50
-    say(40, y + 8, "Where the words are", "nimi li lon lipu seme", 29, weight=700)
-    say(40, y + 46, "The most common words are on page 1, and related words share a key.",
-        "nimi pi kulupu sama li lon nena sama", 22, fill=MUTED)
-    say(40, y + 78 if en else y + 90, "Pages 2 and 3 are for one word: after it, the keyboard goes back to page 1 by itself.",
-        "lipu nanpa tu anu tu wan la _ sina pana e nimi wan la _ lipu nanpa wan li kama sin", 22, fill=MUTED)
-    y += 108
+    y += 214 + 24
     NW = [sum(bool(w) for k in page for w in k["w"]) for page in LAYOUT]
     cards = [("Page 1", "lipu nanpa wan", f"{NW[0]} words: about 87% of", "real toki pona text", "nimi pi kepeken mute"),
              ("Page 2", "lipu nanpa tu", f"{NW[1]} words: nature, body,", "people, feelings, colors", "ma _ sijelo _ jan"),
@@ -233,11 +226,13 @@ def draw(lang):
     rect(40, y, W - 80, 306, "#ffffff", 18)
     if en:
         text(68, y + 50, "The ABC page", 25, weight=700)
-        for i, l in enumerate(("For names and other words.", "It has two layouts: flick the", "top left key ⇧ to switch.", "The keyboard remembers", "your choice.", "", "Tap that key to go back", "to page 1.")):
-            text(68, y + 86 + i * 25, l, 19, MUTED)
+        text(68, y + 78, "for names and other words", 19, MUTED)
+        text(68, y + 126, "Top left key", 23, weight=700)
+        for i, l in enumerate(("back to page 1", "⇧ the other layout", "(the keyboard remembers it)")):
+            text(68, y + 152 + i * 25, l, 19, MUTED)
     else:
         text(68, y + 56, sp("lipu ABC"), 32, weight=700, glyphs=True)
-        for i, l in enumerate(("nimi jan li lon ni", "⇧ nasin li ante", "o luka _ lipu nanpa wan")):
+        for i, l in enumerate(("nimi jan", "⇧ nasin ante", "luka _ lipu nanpa wan")):
             text(68, y + 108 + i * 46, sp(l), 28, MUTED, glyphs=True)
     def letters(x, y, keys, other, cap):
         rect(x - 10, y - 10, 354, 232, BOARD, 12)
