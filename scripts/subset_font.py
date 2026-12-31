@@ -1,8 +1,8 @@
 # Subset nasin nanpa to the glyphs listed in data/words.json.
 # usage: python3 scripts/subset_font.py SOURCE OUT [OUT ...]
 #   SOURCE: nasin-nanpa-4.0.2-UCSUR.otf (or an existing subset, e.g. fonts/nasin-nanpa-subset.woff2)
-#   OUT:    .otf for iOS and Android (the words only), .woff2 for the web version
-#           (also the cartouche, long glyph and punctuation characters, and the rules that join them)
+#   OUT:    .otf for iOS and Android, .woff2 for the web version. Both have the words, the cartouche, long glyph
+#           and punctuation characters, and the rules that join them
 import json, os, sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -17,11 +17,9 @@ for out in sys.argv[2:]:
     font = TTFont(sys.argv[1])
     opts = subset.Options()
     opts.flavor = "woff2" if out.endswith(".woff2") else None
-    web = opts.flavor == "woff2"
-    # iOS, Android: one glyph per codepoint, no alternates or ligatures pulled in
-    opts.layout_features = ["calt", "ccmp", "liga"] if web else []
+    opts.layout_features = ["calt", "ccmp", "liga"]
     sub = subset.Subsetter(opts)
-    sub.populate(unicodes=cps + CONTROLS if web else cps)
+    sub.populate(unicodes=cps + CONTROLS)
     sub.subset(font)
     font.flavor = opts.flavor
     font.save(out)

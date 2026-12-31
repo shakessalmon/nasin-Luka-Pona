@@ -38,10 +38,14 @@ h1 { font-size: 1.15rem; margin: 0; }
 .lede { display: grid; gap: 4px; color: var(--muted); font-size: 0.82rem; }
 .lede[hidden] { display: none; }
 .lede p { margin: 0; }
+.guide-pic { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #eef0f2; overflow: auto; -webkit-overflow-scrolling: touch; }
+.guide-pic img { display: block; width: 100%; height: auto; }
+.guide-pic.big { max-height: 80vh; }
+.guide-pic.big img { width: 860px; max-width: none; }
 .seg .sp { font-family: var(--sp); font-size: 1rem; line-height: 1; }
 .out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
 .sp-line { font-family: var(--sp); font-size: 1.7rem; line-height: 1.3; min-height: 2.2rem; overflow-wrap: anywhere; }
-textarea { font: inherit; font-size: 1rem; width: 100%; box-sizing: border-box; min-height: 3.2rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); color: var(--fg); }
+textarea { font: inherit; font-family: var(--sans), "nasin nanpa"; font-size: 1rem; width: 100%; box-sizing: border-box; min-height: 3.2rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); color: var(--fg); }
 .sp-out textarea { font-family: var(--sp); font-size: 1.3rem; line-height: 1.5rem; }   /* as high as the Latin text, so the keyboard does not move */
 .row-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 button { font: inherit; cursor: pointer; }
@@ -189,16 +193,14 @@ const LINKS = {
   keyman: `<a href="https://keyman.com" target="_blank" rel="noopener">Keyman</a>`,
   git: `<a href="https://github.com/shakessalmon/nasin-Luka-Pona" target="_blank" rel="noopener">GitHub</a>`,
 };
+// "How it works": the picture from the README; a tap makes it larger, to be scrolled sideways
+const GUIDE = hint => `<p>${hint}</p><button class="guide-pic" type="button" aria-label="${hint}"><img src="../docs/guide-en.png" loading="lazy" width="1200" height="1860"
+  alt="How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters (flick up for sitelen pona), page 2 and page 3 (for one word; flick up to stay), next keyboard. Right column: delete, space (flick left for a colon, down to delete a word), punctuation, new line. Below: the words on pages 1, 2 and 3, and the two layouts of the ABC page."></button>`;
 const T = {
   tp: {
     other: "English",
     info: "nasin kepeken",
-    lede: `<p>o luka e nena la, nimi insa li kama. o tawa e luka tawa ← ↑ → ↓ la, nimi poka li kama.</p>
-      <p>nimi pi kulupu sama li lon nena sama. sitelen pona li lukin tawa poka seme la, nimi li lon poka ni.</p>
-      <p>nena pi lipu nanpa tu anu nanpa tu wan: o luka e ona la, sina ken pana e nimi wan taso tan lipu ni. o tawa e luka lon ona la, lipu ni li awen.</p>
-      <p>nena ⌫: o luka e ona la, sitelen wan li weka. nena ␣: o tawa e luka tawa ↓ la, nimi wan li weka.</p>
-      <p>nena ABC: o tawa e luka lon ona la, sina ken pana e sitelen pona (UCSUR).</p>
-      <p>o kepeken luka sina lon ilo toki.</p>`,
+    lede: GUIDE("o luka e sitelen la, ona li kama suli."),
     copy: "pali sama", clear: "weka",
     copied: "pali sama li pini.",
     selected: "sitelen li jo e kule. o luka e ona lon tenpo suli, o pali sama.",
@@ -230,12 +232,7 @@ const T = {
   en: {
     other: "toki pona",
     info: "How it works",
-    lede: `<p>Tap a key for the word in the middle, or flick left, up, right or down for the words around it.</p>
-      <p>Related words share a key, and most words sit in the direction their sitelen pona glyph points.</p>
-      <p>Layer 2 and 3 keys: tap to type one word from that layer, then you are back on layer 1. Flick to keep the layer open.</p>
-      <p>⌫: tap to delete a letter. Space: flick down to delete a word.</p>
-      <p>ABC key: flick it to type sitelen pona characters (UCSUR) in place of Latin letters.</p>
-      <p>Try it with your finger on a phone.</p>`,
+    lede: GUIDE("Tap the picture to make it larger."),
     copy: "Copy", clear: "Clear",
     copied: "Copied",
     selected: "Text selected. Long-press to copy it.",
@@ -264,6 +261,12 @@ function applyLang(){
   $("lang").textContent = t("other");
   $("status").textContent = "";
 }
+$("lede").addEventListener("click", e => { const b = e.target.closest(".guide-pic"); if (!b) return;
+  const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (!b.classList.toggle("big")) return;
+  const i = b.firstElementChild;   // keep the place that was tapped in view
+  b.scrollTo(i.offsetWidth * x - b.clientWidth / 2, i.offsetHeight * y - b.clientHeight / 2);
+});
 const txt = $("txt"), kb = $("kb");
 const g = w => UCSUR[w] ? String.fromCodePoint(parseInt(UCSUR[w].slice(2),16)) : "";
 

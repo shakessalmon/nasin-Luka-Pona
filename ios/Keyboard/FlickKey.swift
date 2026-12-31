@@ -26,7 +26,6 @@ final class FlickKey: UIView {
     private var touch: UITouch?
     private var start = CGPoint.zero
     private(set) var slot = 0
-    private var glyphNudge: CGFloat = 0
     private var repeatTimer: Timer?
     private var repeating = false
 
@@ -72,31 +71,35 @@ final class FlickKey: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// edges: [left, up, right, down]; empty strings leave that side blank.
-    /// glyph: the labels use the sitelen pona font, whose glyphs sit high in the line and are nudged down.
-    func setLabels(main: String, edges: [String] = [], font: UIFont, edgeFont: UIFont? = nil, glyph: Bool = false) {
-        glyphNudge = glyph ? 0.12 : 0
+    /// Sitelen pona characters are drawn with the glyph font, everything else with the Latin one.
+    func setLabels(main: String, edges: [String] = [], size: CGFloat, edgeSize: CGFloat) {
         mainLabel.text = main
-        mainLabel.font = font
+        mainLabel.font = TypingRules.isGlyph(main) ? Fonts.glyph(size) : Fonts.latin(size, bold: true)
         for (i, label) in edgeLabels.enumerated() {
-            label.text = i < edges.count ? edges[i] : ""
-            label.font = edgeFont ?? font
+            let text = i < edges.count ? edges[i] : ""
+            label.text = text
+            label.font = TypingRules.isGlyph(text) ? Fonts.glyph(edgeSize) : Fonts.latin(edgeSize)
         }
         setNeedsLayout()
+    }
+
+    /// The glyphs of the sitelen pona font sit high in the line, so they are nudged down.
+    private func nudge(_ label: UILabel) -> CGFloat {
+        TypingRules.isGlyph(label.text ?? "") ? label.font.pointSize * 0.12 : 0
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         let w = bounds.width, h = bounds.height
-        let edgeH = edgeLabels[0].font.lineHeight
-        let hasEdges = edgeLabels.contains { !($0.text ?? "").isEmpty }
-        let sideW = hasEdges ? w * 0.24 : 2
-        let mainDy = mainLabel.font.pointSize * glyphNudge, edgeDy = edgeLabels[0].font.pointSize * glyphNudge
-        mainLabel.frame = CGRect(x: sideW, y: mainDy, width: w - sideW * 2, height: h)
+        let topH = edgeLabels[1].font.lineHeight, bottomH = edgeLabels[3].font.lineHeight
+        let hasSides = [edgeLabels[0], edgeLabels[2]].contains { !($0.text ?? "").isEmpty }
+        let sideW = hasSides ? w * 0.24 : 2
+        mainLabel.frame = CGRect(x: sideW, y: nudge(mainLabel), width: w - sideW * 2, height: h)
         iconView.frame = bounds
-        edgeLabels[0].frame = CGRect(x: 2, y: edgeDy, width: sideW - 2, height: h)
-        edgeLabels[1].frame = CGRect(x: 4, y: 1 + edgeDy, width: w - 8, height: edgeH)
-        edgeLabels[2].frame = CGRect(x: w - sideW, y: edgeDy, width: sideW - 2, height: h)
-        edgeLabels[3].frame = CGRect(x: 4, y: h - edgeH - 1 + edgeDy, width: w - 8, height: edgeH)
+        edgeLabels[0].frame = CGRect(x: 2, y: nudge(edgeLabels[0]), width: sideW - 2, height: h)
+        edgeLabels[1].frame = CGRect(x: 4, y: 1 + nudge(edgeLabels[1]), width: w - 8, height: topH)
+        edgeLabels[2].frame = CGRect(x: w - sideW, y: nudge(edgeLabels[2]), width: sideW - 2, height: h)
+        edgeLabels[3].frame = CGRect(x: 4, y: h - bottomH - 1 + nudge(edgeLabels[3]), width: w - 8, height: bottomH)
         layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
     }
 

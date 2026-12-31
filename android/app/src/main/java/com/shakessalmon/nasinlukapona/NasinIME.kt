@@ -30,19 +30,10 @@ class NasinIME : InputMethodService() {
     fun insertText(text: String) = commit(text)
 
     /** Types a word followed by a space, adding a space before it if the text does not end in one. */
-    fun insertWord(word: String) {
-        val b = before()
-        val needsSpace = b.isNotEmpty() && !b.last().isWhitespace()
-        commit((if (needsSpace) " " else "") + word + " ")
-    }
+    fun insertWord(word: String) = commit(TypingRules.word(before(), word))
 
     /** ABC: a letter that starts a word is capitalized, since names in toki pona always are (jan Sonja). */
-    fun insertLetter(s: String) {
-        val b = before()
-        val startsWord = b.isEmpty() || b.last().isWhitespace()
-        val isLetter = s.length == 1 && s[0].isLowerCase()
-        commit(if (startsWord && isLetter) s.uppercase() else s)
-    }
+    fun insertLetter(s: String) = commit(TypingRules.letter(before(), s))
 
     /** Punctuation goes right after the last word: drop the auto-inserted space, then add one after the mark. */
     fun insertPunctuation(mark: String) {
@@ -59,16 +50,14 @@ class NasinIME : InputMethodService() {
         sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
     }
 
-    /** Deletes the last word and the spaces after it. */
+    /** Deletes the last word and the spaces after it, or one sitelen pona character. */
     fun deleteWord() {
         val ic = currentInputConnection ?: return
         if (!ic.getSelectedText(0).isNullOrEmpty()) {
             deleteChar()
             return
         }
-        val b = before()
-        val trimmed = b.trimEnd()
-        val n = b.length - trimmed.length + trimmed.takeLastWhile { !it.isWhitespace() }.length
+        val n = TypingRules.wordLength(before())
         if (n == 0) deleteChar() else ic.deleteSurroundingText(n, 0)
     }
 

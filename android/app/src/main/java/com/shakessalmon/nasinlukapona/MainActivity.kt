@@ -43,6 +43,7 @@ class MainActivity : Activity() {
             minLines = 3
             gravity = Gravity.TOP
             hint = "toki!"
+            typeface = KeyboardData(this@MainActivity).glyphFont   // Latin letters fall back to the system font
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         })
 
@@ -50,10 +51,12 @@ class MainActivity : Activity() {
         listOf(
             "Tap a key for the word in the middle, or flick left, up, right or down for the words around it. A space is added after each word.",
             "Most words sit in the direction their glyph points: mi ↓, sina ↑, ona ←, ike ↓, lili ← / suli →.",
-            "Left column: ABC letters · layer 2 · layer 3 · globe. Tap the globe for the next keyboard; flick it to switch the keys between glyphs and Latin letters.",
+            "Left column: ABC letters · layer 2 · layer 3 · globe. Flick ABC to type sitelen pona characters (UCSUR) instead of Latin letters; flick it back the same way. Tap the globe for the next keyboard; flick it to switch the keys between glyphs and Latin letters.",
             "Tap layer 2 or 3 to type one word from it; flick the key instead to keep the layer open.",
-            "In ABC, a letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter.",
-            "Right column: delete (tap for a letter, flick for a word, hold to repeat) · space (flick for :) · punctuation (tap . ← , ↑ ? ↓ !) · return.",
+            "In ABC, a letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter. Flick the top left key there for the other layout, ABC DEF as on Japanese phones.",
+            "Right column: delete (hold to repeat) · space (← : and ↓ delete a word) · punctuation (tap . ← , ↑ ? ↓ !) · return.",
+            "In sitelen pona: space (← [ and ↑ ] start and end a cartouche, for names) · punctuation (tap: middle dot, ← 「, ↑ 」, ↓ colon) · the bottom row of layer 3 has ( ) and { } for long glyphs, ? and !. Other apps need a sitelen pona font to show these characters.",
+            "Version ${packageManager.getPackageInfo(packageName, 0).versionName}",
         ).forEach { line(it) }
 
         setContentView(ScrollView(this).apply { addView(column) })

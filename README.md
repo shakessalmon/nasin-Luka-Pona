@@ -5,7 +5,7 @@ One tap or one flick types one whole word.
 
 ![How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters, page 2, page 3, next keyboard. Right column: delete, space, punctuation, new line. Below: the words on pages 1, 2 and 3, and the two layouts of the ABC page.](docs/guide-en.png)
 
-*The picture shows the Keyman version. The web version works the same way. The iOS and Android apps type Latin letters only, have only the first ABC layout, and delete a word when you flick ⌫, not the space key.*
+*The picture shows the Keyman version. The web version and the iOS and Android apps work the same way.*
 [The same picture in sitelen pona](docs/guide-sp.png)
 
 - **Tap** a key for the word in the middle; **flick** left, up, right or down for the words around it.
@@ -13,7 +13,7 @@ One tap or one flick types one whole word.
 - Related words share a key (pronouns, grammar particles, prepositions, colors, body parts…).
 - Where a sitelen pona glyph points somewhere, the word sits in that direction:
   `mi` ↓, `sina` ↑, `ona` ←, `ike` ↓ (`pona` is the tap on that key), `lili` ← / `suli` →, `monsi` ← / `sinpin` →, `anpa` ↓.
-- Keys show sitelen pona glyphs; the keyboard types Latin text (`toki `, with the space added for you). In the web and Keyman versions, flick the ABC key to type sitelen pona (UCSUR) instead.
+- Keys show sitelen pona glyphs; the keyboard types Latin text (`toki `, with the space added for you). Flick the ABC key to type sitelen pona (UCSUR) instead.
 
 **Try the web prototype:** open `web/index.html` on a phone, or the GitHub Pages site: https://shakessalmon.github.io/nasin-Luka-Pona/web/. The page is in toki pona; tap "English" at the top for English.
 
@@ -30,7 +30,7 @@ The full layout is in [`data/layout.json`](data/layout.json): each key lists `[t
 
 Side columns (like the iOS Japanese keyboard):
 
-- Left: ABC (letters for names, in the sronhatie layout from [Thumb-Key](https://github.com/dessalines/thumb-key); the first letter of a word is capitalized for you; in the web and Keyman versions, flick the top left key there for ABC DEF, as on Japanese phones) · layer 2 · layer 3 (tap = one word, flick = keep the layer open) · next keyboard
+- Left: ABC (letters for names, in the sronhatie layout from [Thumb-Key](https://github.com/dessalines/thumb-key); the first letter of a word is capitalized for you; flick the top left key there for ABC DEF, as on Japanese phones) · layer 2 · layer 3 (tap = one word, flick = keep the layer open) · next keyboard
 - Right: ⌫ (tap = one letter, hold = keep deleting) · space (flick = `:`, ↓ = delete a word) · punctuation (tap `.`, ← `,`, ↑ `?`, ↓ `!`) · return
 
 ## iOS keyboard
@@ -38,6 +38,7 @@ Side columns (like the iOS Japanese keyboard):
 `ios/NasinLukaPona.xcodeproj` builds a small app and the keyboard extension inside it.
 The keyboard reads `data/layout.json` and `data/words.json` and uses `fonts/nasin-nanpa-subset.otf` for the glyphs, so it always matches the data files.
 It does not need Full Access.
+The app's own text field shows sitelen pona; other apps need a sitelen pona font to show it.
 
 On the keyboard, tap the globe key for the next keyboard, or flick it to switch the keys between glyphs and Latin letters.
 Hold ⌫ to keep deleting letters. Keys click when Keyboard Clicks is on in Settings › Sounds & Haptics, and VoiceOver reads each key, with its flicks as actions.
@@ -81,7 +82,7 @@ TalkBack support (reading the keys aloud) is not done yet.
 - [x] iOS keyboard extension (Swift) — first version, needs testing on a device
 - [x] Android keyboard (Kotlin) — first version, needs testing on a device
 - [x] Keyman keyboard — tested in the Keyman iPhone app
-- [ ] Optional output of sitelen pona (UCSUR) instead of Latin text (done in the Keyman keyboard and the web version)
+- [x] Optional output of sitelen pona (UCSUR) instead of Latin text
 
 ## Repository layout
 
@@ -89,8 +90,8 @@ TalkBack support (reading the keys aloud) is not done yet.
 web/index.html            web prototype (single file, font embedded)
 data/words.json           137 words: frequency rank (none yet for the six added ku suli words), Linku category, UCSUR codepoint, English/Japanese glosses
 data/layout.json          the three layers
-fonts/                    subset of the nasin nanpa font (.woff2 for the web, with cartouches and long glyphs; .otf for iOS), its UCSUR version (Keyman) + its license
-ios/                      Xcode project: container app (App/) and keyboard extension (Keyboard/)
+fonts/                    subset of the nasin nanpa font with cartouches and long glyphs (.woff2 for the web, .otf for iOS and Android), its UCSUR version (Keyman) + its license
+ios/                      Xcode project: container app (App/), keyboard extension (Keyboard/) and a test of the typing rules (Tests/)
 android/                  Android Studio project: setup screen and keyboard service (app/src/main/java/…)
 keyman/                   Keyman keyboard project (generated by scripts/make_keyman.py)
 scripts/                  scripts used to build words.json, layout.json, the font subsets and the icon (the ilo glyph)

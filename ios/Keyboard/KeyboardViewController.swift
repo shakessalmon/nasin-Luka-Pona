@@ -16,11 +16,22 @@ final class KeyboardViewController: UIInputViewController {
         ["t", "", "v", "c", ""], ["i", "", "f", "z", ""], ["e", "d", "y", "", ""],
         [KeyboardViewController.shift, "-", "~", "*", "%"], ["'", "\"", "(", ")", ""], ["@", "#", "/", "&", "_"],
     ]
+    /// ABC DEF …, as on the Japanese kana keyboard; its last key has the Latin punctuation
+    private static let abcj: [[String]] = [
+        ["@", "#", "/", "&", "_"], ["a", "b", "c", "", ""], ["d", "e", "f", "", ""],
+        ["g", "h", "i", "", ""], ["j", "k", "l", "", ""], ["m", "n", "o", "", ""],
+        ["p", "q", "r", "s", ""], ["t", "u", "v", "", ""], ["w", "x", "y", "z", ""],
+        [KeyboardViewController.shift, "-", "~", "*", "%"], ["'", "\"", "(", ")", ""], [".", ",", "?", "!", ""],
+    ]
+    /// Sitelen pona: the empty bottom row of layer 3 has the long glyph and cartouche characters, ? and !
+    private static let controlRow: [[String]] = [["(", "", "?", ")", ""], ["{", "", "!", "}", ""], ["[", "", "", "]", ""]]
     /// The ABC slot that switches the case of the last letter
     private static let shift = "a/A"
     /// [tap, ←, ↑, →, ↓]. → is left empty: this key is at the screen edge. The colon is on the space key.
     private static let punctuation = [".", ",", "?", "", "!"]
     private static let punctuationNames = ["Period", "Comma", "Question mark", "", "Exclamation mark"]
+    private static let spPunctuation = [TypingRules.dot, "「", "」", "", TypingRules.colon]
+    private static let spPunctuationNames = ["Middle dot", "Opening quote", "Closing quote", "", "Colon"]
     private static let layerIcons = ["toki", "soweli", "poki"]
     private static let glyphsDefaultsKey = "showGlyphs"
 
@@ -34,6 +45,14 @@ final class KeyboardViewController: UIInputViewController {
     private var layerLocked = false
     private var showGlyphs = UserDefaults.standard.object(forKey: KeyboardViewController.glyphsDefaultsKey) as? Bool ?? true {
         didSet { UserDefaults.standard.set(showGlyphs, forKey: Self.glyphsDefaultsKey) }
+    }
+    /// What the word keys type: false = Latin letters, true = sitelen pona characters (UCSUR)
+    private var spOut = UserDefaults.standard.bool(forKey: "spOut") {
+        didSet { UserDefaults.standard.set(spOut, forKey: "spOut") }
+    }
+    /// The ABC layout: false = sronhatie, true = ABC DEF …
+    private var abcj = UserDefaults.standard.bool(forKey: "abcj") {
+        didSet { UserDefaults.standard.set(abcj, forKey: "abcj") }
     }
     private var keys: [FlickKey] = []
     private weak var heldKey: FlickKey?
@@ -101,9 +120,13 @@ final class KeyboardViewController: UIInputViewController {
     private func rebuild() {
         heldKey?.finish(commit: false)
         keys.forEach { $0.removeFromSuperview() }
-        let groups: [[String]] = mode < 3
-            ? (KeyboardData.layers.indices.contains(mode) ? KeyboardData.layers[mode].map(\.w) : [])
-            : Self.abc
+        var groups: [[String]]
+        if mode == 3 {
+            groups = abcj ? Self.abcj : Self.abc
+        } else {
+            groups = KeyboardData.layers.indices.contains(mode) ? KeyboardData.layers[mode].map(\.w) : []
+            if mode == 2 && spOut { groups = Array(groups.prefix(9)) + Self.controlRow }
+        }
         let left = [mode == 3 ? backKey() : lettersKey(), layerKey(1), layerKey(2), globeKey()]
         let right = [deleteKey(), spaceKey(), punctuationKey(), returnKey()]
         keys = []
@@ -124,25 +147,30 @@ final class KeyboardViewController: UIInputViewController {
         let glyphFace = kind == .word && showGlyphs
         let face = { (w: String) in glyphFace ? (KeyboardData.glyphs[w] ?? w) : w }
         let key = FlickKey(color: Palette.key, pressedColor: Palette.pressed)
-        if glyphFace {
-            key.setLabels(main: face(slots[0]), edges: slots[1...].map(face),
-                          font: Fonts.glyph(size(24)), edgeFont: Fonts.glyph(size(12)), glyph: true)
-        } else {
-            key.setLabels(main: face(slots[0]), edges: slots[1...].map(face),
-                          font: Fonts.latin(size(kind == .word ? 15 : 18), bold: true),
-                          edgeFont: Fonts.latin(size(kind == .word ? 9 : 11)))
-        }
+        key.setLabels(main: face(slots[0]), edges: slots[1...].map(face),
+                      size: size(glyphFace ? 24 : kind == .word ? 15 : 18),
+                      edgeSize: size(glyphFace ? 12 : kind == .word ? 9 : 11))
         if !slots.contains(where: { !$0.isEmpty }) { key.alpha = 0.35 }
         let name = { (s: String) in s == Self.shift ? "Switch case" : s }
         let pick: (Int) -> Void = { [weak self] i in
             guard let self, !slots[i].isEmpty else { return }
             switch kind {
             case .word:
-                self.insertWord(slots[i])
+                if self.spOut {
+                    self.proxy.insertText(TypingRules.controls[slots[i]] ?? KeyboardData.glyphs[slots[i]] ?? slots[i])
+                } else {
+                    self.insertWord(slots[i])
+                }
                 // layers 2 and 3 are for one word unless they were opened with a flick
                 if self.mode != 0 && !self.layerLocked { self.go(0) }
             case .letter:
-                if slots[i] == Self.shift { self.toggleCase() } else { self.insertLetter(slots[i]) }
+                if slots[i] == Self.shift {
+                    self.toggleCase()
+                } else if Self.punctuation.contains(slots[i]) {
+                    self.insertPunctuation(slots[i])
+                } else {
+                    self.insertLetter(slots[i])
+                }
             }
         }
         wire(key, guide: true, label: slots[0].isEmpty ? "Empty" : name(slots[0]),
@@ -157,15 +185,17 @@ final class KeyboardViewController: UIInputViewController {
         return key
     }
 
-    private func sideKey(_ face: String, glyph: Bool = false, look: Look = .plain, label: String, actions: [(Int, String)] = [],
+    /// top: what a flick switches to, drawn small above the face.
+    private func sideKey(_ face: String, top: String = "", look: Look = .plain, label: String, actions: [(Int, String)] = [],
                          preview: @escaping (Int) -> (String?, String)?, pick: @escaping (Int) -> Void) -> FlickKey {
         let key: FlickKey
         switch look {
         case .plain: key = FlickKey(color: Palette.side, pressedColor: Palette.key)
         case .soft: key = FlickKey(color: Palette.pressed, pressedColor: Palette.key, textColor: Palette.accent)
-        case .strong: key = FlickKey(color: Palette.accent, pressedColor: Palette.pressed, textColor: Palette.onAccent)
+        case .strong: key = FlickKey(color: Palette.accent, pressedColor: Palette.pressed, textColor: Palette.onAccent, edgeColor: Palette.onAccent)
         }
-        key.setLabels(main: face, font: glyph ? Fonts.glyph(size(28)) : Fonts.latin(size(15), bold: true), glyph: glyph)
+        key.setLabels(main: face, edges: ["", top], size: size(TypingRules.isGlyph(face) ? 28 : 15),
+                      edgeSize: size(TypingRules.isGlyph(top) ? 13 : 10))
         wire(key, guide: false, label: label, actions: actions, preview: preview, pick: pick)
         return key
     }
@@ -181,7 +211,7 @@ final class KeyboardViewController: UIInputViewController {
         let open = mode == n, locked = open && layerLocked
         let word = Self.layerIcons[open ? 0 : n]
         let glyph = showGlyphs ? KeyboardData.glyphs[word] : nil
-        return sideKey(glyph ?? word, glyph: glyph != nil, look: open ? (locked ? .strong : .soft) : .plain,
+        return sideKey(glyph ?? word, look: open ? (locked ? .strong : .soft) : .plain,
                        label: open ? "Back to layer 1" : "Layer \(n + 1) for one word",
                        actions: locked ? [] : [(1, "Keep layer \(n + 1) open")],
                        preview: { i in
@@ -193,18 +223,43 @@ final class KeyboardViewController: UIInputViewController {
                        })
     }
 
+    /// On the ABC layer. Tap: back to the words. Flick: the other ABC layout; its first keys show above.
     private func backKey() -> FlickKey {
         let glyph = showGlyphs ? KeyboardData.glyphs["toki"] : nil
-        return sideKey(glyph ?? "toki", glyph: glyph != nil, look: .strong, label: "Back to layer 1",
-                       preview: { i in
-                           guard i == 0 else { return nil }
-                           return (KeyboardData.glyphs["toki"], "toki")
-                       },
-                       pick: { [weak self] i in if i == 0 { self?.go(0) } })
+        let other = abcj ? "SRO" : "ABC"
+        return sideKey(glyph ?? "toki", top: other, look: .strong, label: "Back to layer 1",
+                       actions: [(2, "Switch to the \(abcj ? "sronhatie" : "ABC DEF") layout")],
+                       preview: { i in i == 0 ? (KeyboardData.glyphs["toki"], "toki") : (nil, other) },
+                       pick: { [weak self] i in
+                           guard let self else { return }
+                           if i == 0 {
+                               self.go(0)
+                           } else {
+                               self.abcj.toggle()
+                               self.rebuild()
+                           }
+                       })
     }
 
+    /// Tap: the letters. Flick: type the other script (Latin letters or sitelen pona); its name shows above.
     private func lettersKey() -> FlickKey {
-        tapKey("ABC", label: "Letters", preview: (nil, "ABC")) { [weak self] in self?.go(3) }
+        let toLatin = spOut
+        let other = toLatin ? "lasina" : (KeyboardData.glyphs["sitelen"] ?? "") + (KeyboardData.glyphs["pona"] ?? "")
+        return sideKey("ABC", top: other, label: "Letters",
+                       actions: [(2, toLatin ? "Type Latin letters" : "Type sitelen pona")],
+                       preview: { i in
+                           if i == 0 { return (nil, "ABC") }
+                           return toLatin ? (nil, other) : (other, "")
+                       },
+                       pick: { [weak self] i in
+                           guard let self else { return }
+                           if i == 0 {
+                               self.go(3)
+                           } else {
+                               self.spOut.toggle()
+                               self.go(0)
+                           }
+                       })
     }
 
     /// Tap: next keyboard. Flick: switch the key faces between glyphs and Latin letters.
@@ -226,37 +281,57 @@ final class KeyboardViewController: UIInputViewController {
         return key
     }
 
+    /// A flick counts as a tap; deleting a word is the down flick on the space key.
     private func deleteKey() -> FlickKey {
-        let key = sideKey("⌫", label: "Delete", actions: [(1, "Delete word")],
-                          preview: { i in (nil, i == 0 ? "1 letter" : "1 word") }, pick: { [weak self] i in
-            if i == 0 { self?.proxy.deleteBackward() } else { self?.deleteWord() }
-        })
+        let key = sideKey("⌫", label: "Delete", preview: { _ in (nil, "1 letter") },
+                          pick: { [weak self] _ in self?.proxy.deleteBackward() })
         key.onRepeat = { [weak self] in self?.proxy.deleteBackward() }
         return key
     }
 
-    /// Tap: a space. Flick in any direction: a colon (as in "e ni:").
-    /// Only the left colon is drawn to keep the key quiet.
+    /// Tap: a space. Down: delete a word. Latin: any other flick is a colon (as in "e ni:"); only the left one is drawn
+    /// to keep the key quiet. Sitelen pona: a wide space, and left and up start and end a cartouche.
     private func spaceKey() -> FlickKey {
-        let key = sideKey("␣", label: "Space", actions: [(1, "Colon")],
-                          preview: { i in (nil, i == 0 ? "␣" : ":") }, pick: { [weak self] i in
-            if i == 0 { self?.proxy.insertText(" ") } else { self?.insertPunctuation(":") }
-        })
-        key.setLabels(main: "␣", edges: [":"], font: Fonts.latin(size(20), bold: true), edgeFont: Fonts.latin(size(13)))
+        let key: FlickKey
+        if spOut {
+            let types = [TypingRules.wideSpace, TypingRules.cartoucheStart, TypingRules.cartoucheEnd, "", ""]
+            let faces = ["␣", "[", "]", "", "1 word"]
+            key = sideKey("␣", label: "Space", actions: [(1, "Start cartouche"), (2, "End cartouche"), (4, "Delete word")],
+                          preview: { i in faces[i].isEmpty ? nil : (nil, faces[i]) },
+                          pick: { [weak self] i in
+                              if i == 4 { self?.deleteWord() } else if !types[i].isEmpty { self?.proxy.insertText(types[i]) }
+                          })
+        } else {
+            key = sideKey("␣", label: "Space", actions: [(1, "Colon"), (4, "Delete word")],
+                          preview: { i in (nil, i == 0 ? "␣" : i == 4 ? "1 word" : ":") },
+                          pick: { [weak self] i in
+                              if i == 0 {
+                                  self?.proxy.insertText(" ")
+                              } else if i == 4 {
+                                  self?.deleteWord()
+                              } else {
+                                  self?.insertPunctuation(":")
+                              }
+                          })
+        }
+        key.setLabels(main: "␣", edges: spOut ? ["[", "]", "", "⌫"] : [":", "", "", "⌫"], size: size(20), edgeSize: size(13))
         return key
     }
 
     private func punctuationKey() -> FlickKey {
-        let p = Self.punctuation
-        let key = sideKey(p[0], label: Self.punctuationNames[0],
-                          actions: (1..<5).filter { !p[$0].isEmpty }.map { ($0, Self.punctuationNames[$0]) },
+        let sp = spOut
+        let p = sp ? Self.spPunctuation : Self.punctuation
+        let names = sp ? Self.spPunctuationNames : Self.punctuationNames
+        let key = sideKey(p[0], label: names[0],
+                          actions: (1..<5).filter { !p[$0].isEmpty }.map { ($0, names[$0]) },
                           preview: { i in
                               guard !p[i].isEmpty else { return nil }
-                              return (nil, p[i])
+                              return TypingRules.isGlyph(p[i]) ? (p[i], "") : (nil, p[i])
                           }, pick: { [weak self] i in
-                              if !p[i].isEmpty { self?.insertPunctuation(p[i]) }
+                              guard !p[i].isEmpty else { return }
+                              if sp { self?.proxy.insertText(p[i]) } else { self?.insertPunctuation(p[i]) }
                           })
-        key.setLabels(main: p[0], edges: Array(p[1...]), font: Fonts.latin(size(20), bold: true), edgeFont: Fonts.latin(size(13)))
+        key.setLabels(main: p[0], edges: Array(p[1...]), size: size(20), edgeSize: size(13))
         return key
     }
 
@@ -330,15 +405,12 @@ final class KeyboardViewController: UIInputViewController {
 
     /// Types a word followed by a space, adding a space before it if the text does not end in one.
     private func insertWord(_ word: String) {
-        let needsSpace = before.last.map { !$0.isWhitespace } ?? false
-        proxy.insertText((needsSpace ? " " : "") + word + " ")
+        proxy.insertText(TypingRules.word(before, word))
     }
 
     /// ABC: a letter that starts a word is capitalized, since names in toki pona always are (jan Sonja).
     private func insertLetter(_ s: String) {
-        let startsWord = before.last.map { $0.isWhitespace } ?? true
-        let isLetter = s.count == 1 && s.first?.isLowercase == true
-        proxy.insertText(startsWord && isLetter ? s.uppercased() : s)
+        proxy.insertText(TypingRules.letter(before, s))
     }
 
     /// Punctuation goes right after the last word: drop the auto-inserted space, then add one after the mark.
@@ -355,17 +427,13 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    /// Deletes the last word and the spaces after it.
+    /// Deletes the last word and the spaces after it, or one sitelen pona character.
     private func deleteWord() {
         if let selected = proxy.selectedText, !selected.isEmpty {
             proxy.deleteBackward()
             return
         }
-        var text = Substring(before)
-        var count = 0
-        while let c = text.last, c.isWhitespace { text.removeLast(); count += 1 }
-        while let c = text.last, !c.isWhitespace { text.removeLast(); count += 1 }
-        for _ in 0..<max(count, 1) { proxy.deleteBackward() }
+        for _ in 0..<max(TypingRules.wordLength(before), 1) { proxy.deleteBackward() }
     }
 
     /// Switches the case of the last letter (the a/A key in ABC mode).

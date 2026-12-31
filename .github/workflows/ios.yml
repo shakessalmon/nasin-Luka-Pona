@@ -12,6 +12,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test the typing rules
+        run: swiftc ios/Keyboard/TypingRules.swift ios/Tests/main.swift -o /tmp/rules && /tmp/rules
       - name: Build the app and keyboard for the simulator (unsigned)
         run: |
           xcodebuild -version
@@ -24,5 +26,5 @@ jobs:
           test -f "$appex/layout.json" && test -f "$appex/words.json" && test -f "$appex/nasin-nanpa-subset.otf"
           plutil -p "$appex/Info.plist"
           app=ios/build/Debug-iphonesimulator/NasinLukaPona.app
-          test -f "$app/Assets.car"
+          test -f "$app/Assets.car" && test -f "$app/nasin-nanpa-subset.otf"
           plutil -p "$app/Info.plist" | grep -A4 CFBundleIcons

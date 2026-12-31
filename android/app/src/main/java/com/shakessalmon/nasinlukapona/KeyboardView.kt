@@ -38,11 +38,23 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
             listOf("a/A", "-", "~", "*", "%"), listOf("'", "\"", "(", ")", ""), listOf("@", "#", "/", "&", "_"),
         )
 
+        /** ABC DEF …, as on the Japanese kana keyboard; its last key has the Latin punctuation */
+        val ABCJ = listOf(
+            listOf("@", "#", "/", "&", "_"), listOf("a", "b", "c", "", ""), listOf("d", "e", "f", "", ""),
+            listOf("g", "h", "i", "", ""), listOf("j", "k", "l", "", ""), listOf("m", "n", "o", "", ""),
+            listOf("p", "q", "r", "s", ""), listOf("t", "u", "v", "", ""), listOf("w", "x", "y", "z", ""),
+            listOf("a/A", "-", "~", "*", "%"), listOf("'", "\"", "(", ")", ""), listOf(".", ",", "?", "!", ""),
+        )
+
+        /** Sitelen pona: the empty bottom row of layer 3 has the long glyph and cartouche characters, ? and ! */
+        val CONTROL_ROW = listOf(listOf("(", "", "?", ")", ""), listOf("{", "", "!", "}", ""), listOf("[", "", "", "]", ""))
+
         /** The ABC slot that switches the case of the last letter */
         const val SHIFT = "a/A"
 
         /** [tap, left, up, right, down]. Right is left empty: this key is at the screen edge. The colon is on the space key. */
         val PUNCTUATION = listOf(".", ",", "?", "", "!")
+        val SP_PUNCTUATION = listOf(TypingRules.DOT, "「", "」", "", TypingRules.COLON)
         val LAYER_ICONS = listOf("toki", "soweli", "poki")
 
         /** 0 = tap, 1 = left, 2 = up, 3 = right, 4 = down */
@@ -60,8 +72,6 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
     private class Key(
         /** what is drawn: [tap, left, up, right, down]; "" leaves that place blank */
         val faces: List<String>,
-        /** the faces are sitelen pona glyphs */
-        val glyph: Boolean,
         val look: Look,
         /** while held, show all five slots as a cross (word and letter keys); otherwise a bubble with the current one */
         val guide: Boolean,
@@ -117,6 +127,12 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
     private var layerLocked = false
     private val prefs = context.getSharedPreferences("keyboard", Context.MODE_PRIVATE)
     private var showGlyphs = prefs.getBoolean("showGlyphs", true)
+
+    /** What the word keys type: false = Latin letters, true = sitelen pona characters (UCSUR) */
+    private var spOut = prefs.getBoolean("spOut", false)
+
+    /** The ABC layout: false = sronhatie, true = ABC DEF … */
+    private var abcj = prefs.getBoolean("abcj", false)
     private var keys: List<Key> = emptyList()
     private val presses = LinkedHashMap<Int, Press>()
 
@@ -138,7 +154,11 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
         presses.clear()
         shown = null
         stopRepeat()
-        val groups = if (mode < 3) data.layers.getOrElse(mode) { emptyList() } else ABC
+        val groups = when {
+            mode == 3 -> if (abcj) ABCJ else ABC
+            mode == 2 && spOut -> data.layers.getOrElse(2) { emptyList() }.take(9) + CONTROL_ROW
+            else -> data.layers.getOrElse(mode) { emptyList() }
+        }
         val left = listOf(if (mode == 3) backKey() else lettersKey(), layerKey(1), layerKey(2), globeKey())
         val right = listOf(deleteKey(), spaceKey(), punctuationKey(), returnKey())
         val list = ArrayList<Key>()
@@ -164,7 +184,7 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
         val faces = slots.map { if (glyphFace) data.glyphs[it] ?: it else it }
         val mainSp = if (glyphFace) 24f else if (word) 15f else 18f
         val edgeSp = if (glyphFace) 12f else if (word) 9f else 11f
-        return Key(faces, glyphFace, Look.KEY, guide = true, mainSp = mainSp, edgeSp = edgeSp,
+        return Key(faces, Look.KEY, guide = true, mainSp = mainSp, edgeSp = edgeSp,
             preview = { i ->
                 val s = slots[i]
                 when {
@@ -178,11 +198,13 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
                 val s = slots[i]
                 if (s.isEmpty()) return@pick
                 if (word) {
-                    ime.insertWord(s)
+                    if (spOut) ime.insertText(TypingRules.CONTROLS[s] ?: data.glyphs[s] ?: s) else ime.insertWord(s)
                     // layers 2 and 3 are for one word unless they were opened with a flick
                     if (mode != 0 && !layerLocked) go(0)
                 } else if (s == SHIFT) {
                     ime.toggleCase()
+                } else if (s in PUNCTUATION) {
+                    ime.insertPunctuation(s)
                 } else {
                     ime.insertLetter(s)
                 }
@@ -190,13 +212,13 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
     }
 
     private fun sideKey(face: String, glyph: Boolean = false, look: Look = Look.SIDE,
-                        preview: (Int) -> Pair<String?, String>?, pick: (Int) -> Unit) =
-        Key(listOf(face, "", "", "", ""), glyph, look, guide = false,
-            mainSp = if (glyph) 28f else 15f, edgeSp = 13f, preview = preview, pick = pick)
+                        top: String = "", preview: (Int) -> Pair<String?, String>?, pick: (Int) -> Unit) =
+        Key(listOf(face, "", top, "", ""), look, guide = false,
+            mainSp = if (glyph) 28f else 15f, edgeSp = if (top.isEmpty() || isGlyph(top)) 13f else 10f, preview = preview, pick = pick)
 
     /** A side key that shows what it types: the tap in the middle, the flicks around it. */
     private fun symbolKey(faces: List<String>, preview: (Int) -> Pair<String?, String>?, pick: (Int) -> Unit) =
-        Key(faces, false, Look.SIDE, guide = false, mainSp = 20f, edgeSp = 13f, preview = preview, pick = pick)
+        Key(faces, Look.SIDE, guide = false, mainSp = 20f, edgeSp = 13f, preview = preview, pick = pick)
 
     /**
      * A layer key shows its layer's icon word; while that layer is open it becomes the way back to layer 1.
@@ -213,16 +235,40 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
             pick = { i -> if (i == 0) go(if (open) 0 else n) else if (!locked) go(n, locked = true) })
     }
 
+    private fun isGlyph(s: String) = s.isNotEmpty() && TypingRules.isGlyph(s.codePointAt(0))
+
+    /** On the ABC layer. Tap: back to the words. Flick: the other ABC layout; its first keys show above. */
     private fun backKey(): Key {
         val glyph = if (showGlyphs) data.glyphs["toki"] else null
-        return sideKey(glyph ?: "toki", glyph != null, Look.STRONG,
-            preview = { i -> if (i == 0) Pair(data.glyphs["toki"], "toki") else null },
-            pick = { i -> if (i == 0) go(0) })
+        val other = if (abcj) "SRO" else "ABC"
+        return sideKey(glyph ?: "toki", glyph != null, Look.STRONG, top = other,
+            preview = { i -> if (i == 0) Pair(data.glyphs["toki"], "toki") else Pair(null, other) },
+            pick = { i ->
+                if (i == 0) {
+                    go(0)
+                } else {
+                    abcj = !abcj
+                    prefs.edit().putBoolean("abcj", abcj).apply()
+                    rebuild()
+                }
+            })
     }
 
-    private fun lettersKey() = sideKey("ABC",
-        preview = { i -> if (i == 0) Pair(null, "ABC") else null },
-        pick = { i -> if (i == 0) go(3) })
+    /** Tap: the letters. Flick: type the other script (Latin letters or sitelen pona); its name shows above. */
+    private fun lettersKey(): Key {
+        val other = if (spOut) "lasina" else (data.glyphs["sitelen"] ?: "") + (data.glyphs["pona"] ?: "")
+        return sideKey("ABC", top = other,
+            preview = { i -> if (i == 0) Pair(null, "ABC") else if (spOut) Pair(null, other) else Pair(other, "") },
+            pick = { i ->
+                if (i == 0) {
+                    go(3)
+                } else {
+                    spOut = !spOut
+                    prefs.edit().putBoolean("spOut", spOut).apply()
+                    go(0)
+                }
+            })
+    }
 
     /** Tap: next keyboard. Flick: switch the key faces between glyphs and Latin letters. */
     private fun globeKey(): Key {
@@ -240,21 +286,35 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
             }).also { it.icon = Icon.GLOBE }
     }
 
+    /** A flick counts as a tap; deleting a word is the down flick on the space key. */
     private fun deleteKey() = sideKey("",
-        preview = { i -> Pair(null, if (i == 0) "1 letter" else "1 word") },
-        pick = { i -> if (i == 0) ime.deleteChar() else ime.deleteWord() }).also {
+        preview = { Pair(null, "1 letter") },
+        pick = { ime.deleteChar() }).also {
         it.icon = Icon.DELETE
         it.repeat = ime::deleteChar
     }
 
-    /** Tap: a space. Flick in any direction: a colon (as in "e ni:"). Only the left colon is drawn to keep the key quiet. */
-    private fun spaceKey() = symbolKey(listOf("␣", ":", "", "", ""),
-        preview = { i -> Pair(null, if (i == 0) "␣" else ":") },
-        pick = { i -> if (i == 0) ime.insertText(" ") else ime.insertPunctuation(":") })
+    /**
+     * Tap: a space. Down: delete a word. Latin: any other flick is a colon (as in "e ni:"); only the left one is drawn
+     * to keep the key quiet. Sitelen pona: a wide space, and left and up start and end a cartouche.
+     */
+    private fun spaceKey() = if (spOut) {
+        val types = listOf(TypingRules.WIDE_SPACE, TypingRules.CARTOUCHE_START, TypingRules.CARTOUCHE_END, "")
+        symbolKey(listOf("␣", "[", "]", "", "⌫"),
+            preview = { i -> if (i == 3) null else Pair(null, listOf("␣", "[", "]", "", "1 word")[i]) },
+            pick = { i -> if (i == 4) ime.deleteWord() else if (types[i].isNotEmpty()) ime.insertText(types[i]) })
+    } else {
+        symbolKey(listOf("␣", ":", "", "", "⌫"),
+            preview = { i -> Pair(null, if (i == 0) "␣" else if (i == 4) "1 word" else ":") },
+            pick = { i -> if (i == 0) ime.insertText(" ") else if (i == 4) ime.deleteWord() else ime.insertPunctuation(":") })
+    }
 
-    private fun punctuationKey() = symbolKey(PUNCTUATION,
-        preview = { i -> if (PUNCTUATION[i].isEmpty()) null else Pair(null, PUNCTUATION[i]) },
-        pick = { i -> if (PUNCTUATION[i].isNotEmpty()) ime.insertPunctuation(PUNCTUATION[i]) })
+    private fun punctuationKey(): Key {
+        val p = if (spOut) SP_PUNCTUATION else PUNCTUATION
+        return symbolKey(p,
+            preview = { i -> if (p[i].isEmpty()) null else if (isGlyph(p[i])) Pair(p[i], "") else Pair(null, p[i]) },
+            pick = { i -> if (p[i].isNotEmpty()) { if (spOut) ime.insertText(p[i]) else ime.insertPunctuation(p[i]) } })
+    }
 
     private fun returnKey() = sideKey("",
         preview = { i -> if (i == 0) Pair(null, "⏎") else null },
@@ -386,15 +446,14 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
 
         key.icon?.let { drawIcon(canvas, it, r.centerX(), r.centerY(), size(10f), fg) }
         val edges = key.faces.drop(1)
-        val hasEdges = edges.any { it.isNotEmpty() }
-        val sideW = if (hasEdges) r.width() * 0.24f else dp(4f)
+        val sideW = if (edges[0].isNotEmpty() || edges[2].isNotEmpty()) r.width() * 0.24f else dp(4f)
         val edgePx = size(key.edgeSp)
-        label(canvas, key.faces[0], r.centerX(), r.centerY(), size(key.mainSp), key.glyph, true, fg, r.width() - sideW * 2)
+        label(canvas, key.faces[0], r.centerX(), r.centerY(), size(key.mainSp), isGlyph(key.faces[0]), true, fg, r.width() - sideW * 2)
         val edgeColor = if (key.look == Look.KEY || key.look == Look.SIDE) cMuted else fg
-        label(canvas, edges[0], r.left + sideW / 2, r.centerY(), edgePx, key.glyph, false, edgeColor, sideW)
-        label(canvas, edges[1], r.centerX(), r.top + edgePx * 0.85f, edgePx, key.glyph, false, edgeColor, r.width() - dp(8f))
-        label(canvas, edges[2], r.right - sideW / 2, r.centerY(), edgePx, key.glyph, false, edgeColor, sideW)
-        label(canvas, edges[3], r.centerX(), r.bottom - edgePx * 0.85f, edgePx, key.glyph, false, edgeColor, r.width() - dp(8f))
+        label(canvas, edges[0], r.left + sideW / 2, r.centerY(), edgePx, isGlyph(edges[0]), false, edgeColor, sideW)
+        label(canvas, edges[1], r.centerX(), r.top + edgePx * 0.85f, edgePx, isGlyph(edges[1]), false, edgeColor, r.width() - dp(8f))
+        label(canvas, edges[2], r.right - sideW / 2, r.centerY(), edgePx, isGlyph(edges[2]), false, edgeColor, sideW)
+        label(canvas, edges[3], r.centerX(), r.bottom - edgePx * 0.85f, edgePx, isGlyph(edges[3]), false, edgeColor, r.width() - dp(8f))
         if (save >= 0) canvas.restoreToCount(save)
     }
 
