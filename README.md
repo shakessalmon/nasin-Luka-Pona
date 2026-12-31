@@ -3,6 +3,11 @@
 *ilo Puliku* — “the flick tool” (called *nasin Luka Pona* until December 2026): a flick keyboard for [toki pona](https://tokipona.org/), modeled on the Japanese 12-key flick pad.
 One tap or one flick types one whole word.
 
+![How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters, page 2, page 3, next keyboard. Right column: delete, space, punctuation, new line.](docs/guide-en.png)
+
+*The picture shows the Keyman version. The web version and the iOS and Android apps type Latin letters only, and there you flick ⌫ to delete a word.*
+[The same picture in sitelen pona](docs/guide-sp.png)
+
 - **Tap** a key for the word in the middle; **flick** left, up, right or down for the words around it.
 - While you hold a key, its words appear as a cross around it, and the one under your finger is highlighted.
 - Related words share a key (pronouns, grammar particles, prepositions, colors, body parts…).

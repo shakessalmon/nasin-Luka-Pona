@@ -1,0 +1,197 @@
+# Draw the how-to pictures docs/guide-en.png (English) and docs/guide-sp.png (sitelen pona) from data/layout.json.
+# usage: python3 scripts/make_guide.py
+# Needs Node.js with Playwright (Chromium) to turn the drawing into a PNG. The Latin text is set in Inter.
+# The keyboard is drawn as in the Keyman version: typing Latin letters for English, sitelen pona for sitelen pona.
+import html, json, os, pathlib, subprocess, tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LAYOUT = json.load(open(ROOT / "data/layout.json"))
+UCSUR = {w["word"]: chr(int(w["ucsur"][2:], 16)) for w in json.load(open(ROOT / "data/words.json"))}
+FONT = ROOT / "fonts/nasin-nanpa-4.0.2-UCSUR.otf"
+MARK = {"[": "\U000F1990", "]": "\U000F1991", "·": "\U000F199C", ":": "\U000F199D", "(": "\U000F1997", ")": "\U000F1998", "_": "\u3000"}
+W, H = 1200, 1156
+INK, MUTED, BG, ACC, SOFT = "#1d2226", "#59636c", "#eef0f2", "#1f6f5c", "#d5e8e1"      # colors of the web version
+BOARD, KEY, SIDE = "#333333", "#777777", "#555555"                                    # and of the Keyman keyboard
+
+def sp(s):
+    """toki pona words -> sitelen pona; [ ] cartouche, · middle dot, ( ) long glyph, _ wide space"""
+    return "".join(MARK.get(t) or UCSUR[t] for t in s.split())
+
+out = []
+def rect(x, y, w, h, fill, r=9, stroke="none", sw=0):
+    out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+def text(x, y, s, size, fill=INK, anchor="start", weight=400, glyphs=False, opacity=1):
+    fam = "SP" if glyphs else "Inter, sans-serif"
+    out.append(f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
+               f'text-anchor="{anchor}" opacity="{opacity}">{html.escape(s)}</text>')
+def centered(cx, cy, s, size, fill, glyphs=True, opacity=1, weight=400):
+    text(cx, cy + size * (0.38 if glyphs else 0.36), s, size, fill, "middle", weight, glyphs, opacity)
+def line(pts, color=ACC, sw=2.5, arrow=False, dot=False):
+    d = "M" + " L".join(f"{x} {y}" for x, y in pts)
+    out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"'
+               + (' marker-end="url(#head)"' if arrow else "") + "/>")
+    if dot: out.append(f'<circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="5" fill="{color}"/>')
+def icon(name, cx, cy, s=1, color="#fff", sw=3):
+    d = {"bksp": '<path d="M-20 0 L-9 -13 H20 V13 H-9 Z"/><path d="M0 -6 L11 6 M11 -6 L0 6"/>',
+         "globe": '<circle r="17"/><ellipse rx="7.5" ry="17"/><path d="M-17 0 H17 M-14.5 -8.5 H14.5 M-14.5 8.5 H14.5"/>',
+         "enter": '<path d="M16 -12 V3 H-14 M-5 -7 L-15 3 L-5 13"/>',
+         "space": '<path d="M-13 -5 V5 H13 V-5"/>'}[name]
+    out.append(f'<g transform="translate({cx} {cy}) scale({s})" fill="none" stroke="{color}" stroke-width="{sw}" '
+               f'stroke-linecap="round" stroke-linejoin="round">{d}</g>')
+
+# ---- keyboard geometry
+KX, KY, SW, MW, KH, G = 296, 452, 88, 132, 92, 10
+colx = [KX] + [KX + SW + G + i * (MW + G) for i in range(3)] + [KX + SW + G + 3 * (MW + G)]
+KW, KBH = colx[4] + SW - KX, 4 * KH + 3 * G
+rowy = [KY + r * (KH + G) for r in range(4)]
+OFF = {1: (-1, 0), 2: (0, -1), 3: (1, 0), 4: (0, 1)}       # flick slots: left, up, right, down
+
+def draw(lang):
+    out.clear()
+    en = lang == "en"
+    T = lambda e, t: e if en else sp(t)
+    glyphs = not en
+    say = lambda x, y, e, t, size, **k: text(x, y, T(e, t), size if en else round(size * 1.3), glyphs=glyphs, **k)
+    rect(0, 0, W, H, BG, 0)
+
+    # title
+    if en:
+        text(40, 88, "ilo Puliku", 54, weight=700)
+        text(320, 86, "A flick keyboard for toki pona. One tap or flick types one word.", 25, MUTED)
+    else:
+        text(40, 88, sp("ilo [ pu · li · ku · ]"), 52, glyphs=True)
+        text(500, 86, sp("nena wan la _ nimi wan li kama"), 38, MUTED, glyphs=True)
+
+    # one key, large, with its flicks
+    word = LAYOUT[0][0]["w"]
+    kx = colx[1] + MW / 2
+    cx, cy, S, D = kx, 262, 82, 92
+    rect(cx - 150, cy - 144, 300, 288, "#ffffff", 18, ACC, 2.5)
+    line([(kx, rowy[0] - 14), (kx, cy + 146)])
+    for i, w in enumerate(word):
+        dx, dy = OFF.get(i, (0, 0)); x, y = cx + dx * D, cy + dy * D
+        hot = i == 4
+        rect(x - S / 2, y - S / 2, S, S, ACC if hot else KEY, 10)
+        centered(x, y - (10 if en else 0), UCSUR[w], 44 if en else 56, "#fff")
+        if en: text(x, y + S / 2 - 9, w, 17, "#fff", "middle", 600)
+
+    tx = 660
+    say(tx, 186, "Tap a key for the word in the middle.", "o luka e nena la _ nimi insa li kama", 25, weight=600)
+    if en: text(tx, 220, "Tap this key: ni", 22, MUTED)
+    else:
+        text(tx, 236, sp("ni _ o luka"), 34, MUTED, glyphs=True)
+    say(tx, 288 if en else 300, "Flick for a word around it.", "o tawa e luka la _ nimi poka li kama", 25, weight=600)
+    if en:
+        text(tx, 322, "Flick down: mi.  Left: ona.  Up: sina.  Right: jan.", 22, MUTED)
+        text(tx, 366, "If a glyph points somewhere, flick that way.", 22, MUTED)
+    else:
+        for i, x in ((4, 0), (1, 118), (2, 236), (3, 354)):
+            ax, ay = tx + x + 14, 344
+            dx, dy = OFF[i]
+            line([(ax - dx * 13, ay - dy * 13), (ax + dx * 11, ay + dy * 11)], ACC, 4, arrow=True)
+            text(ax + 24, ay + 15, UCSUR[word[i]], 40, glyphs=True)
+
+    # keyboard
+    rect(KX - 14, KY - 14, KW + 28, KBH + 28, BOARD, 18)
+    def key(x, y, w, fill, slots=(), main=None, size=36):
+        rect(x, y, w, KH, fill, 7)
+        mx, my = x + w / 2, y + KH / 2
+        if main: main(mx, my)
+        for i, s in enumerate(slots):
+            if not s: continue
+            dx, dy = OFF.get(i, (0, 0))
+            latin = len(s) > 1 and s.isascii() or s in "[],.?!:"
+            centered(mx + dx * (w / 2 - 17), my + dy * (KH / 2 - 14), s, (size if not i else 21), "#fff", not latin, 1 if not i else .72)
+    other = sp("sitelen pona") if en else "lasina"
+    key(colx[0], rowy[0], SW, KEY, ["ABC", "", other], size=27)
+    key(colx[0], rowy[1], SW, KEY, [UCSUR["soweli"]], size=44)
+    key(colx[0], rowy[2], SW, KEY, [UCSUR["poki"]], size=44)
+    key(colx[0], rowy[3], SW, SIDE, main=lambda x, y: icon("globe", x, y))
+    for n, k in enumerate(LAYOUT[0]):
+        key(colx[1 + n % 3], rowy[n // 3], MW, KEY, [UCSUR.get(w, "") for w in k["w"]])
+    key(colx[4], rowy[0], SW, SIDE, main=lambda x, y: icon("bksp", x, y))
+    sp_marks = [":", "", ""] if en else ["[", "]", ""]
+    def space(x, y):
+        icon("space", x, y); icon("bksp", x, y + KH / 2 - 14, .42, "#c9c9c9", 4)
+    key(colx[4], rowy[1], SW, SIDE, ["", *sp_marks], space)
+    key(colx[4], rowy[2], SW, SIDE, [".", ",", "?", "", "!"] if en else [MARK["·"], "「", "」", "", MARK[":"]], size=36)
+    key(colx[4], rowy[3], SW, SIDE, main=lambda x, y: icon("enter", x, y))
+    rect(colx[1] - 2, rowy[0] - 2, MW + 4, KH + 4, "none", 9, "#7fe0c3", 4)
+
+    # what the side keys do
+    RX, edge = KX + KW + 52, KX - 14
+    def note(side, r, head, *lines):
+        y = rowy[r] + KH / 2
+        x, end = (edge - 38, "end") if side == "l" else (RX, "start")
+        n = len(lines)
+        step, hs, ls = (24, 23, 19) if en else (27 if len(lines) > 1 else 34, 29, 24)
+        y0 = y - (n * step) / 2 + hs * .36
+        text(x, y0, head if en else sp(head), hs, weight=700, glyphs=glyphs, anchor=end)
+        for i, l in enumerate(lines): text(x, y0 + (i + 1) * step + 2, l if en else sp(l), ls, MUTED, glyphs=glyphs, anchor=end)
+        if side == "l": line([(edge - 26, y), (colx[0], y)], dot=True)
+        else: line([(RX - 12, y), (colx[4] + SW, y)], dot=True)
+    if en:
+        note("l", 0, "Letters", "For names. Flick to", "type sitelen pona.")
+        note("l", 1, "Page 2", "Tap: for one word", "Flick: stay there")
+        note("l", 2, "Page 3", "Tap: for one word", "Flick: stay there")
+        note("l", 3, "Next keyboard")
+        note("r", 0, "Delete a letter")
+        note("r", 1, "Space", "Flick down:", "delete a word")
+        note("r", 2, "Punctuation", "Flick for a comma,", "? and !")
+        note("r", 3, "New line")
+    else:
+        note("l", 0, "nimi jan", "o tawa _ sitelen ante")
+        note("l", 1, "lipu nanpa tu", "o luka _ nimi wan", "o tawa _ awen")
+        note("l", 2, "lipu nanpa tu wan", "o luka _ nimi wan", "o tawa _ awen")
+        note("l", 3, "ilo ante")
+        note("r", 0, "sitelen wan li weka")
+        note("r", 1, "lupa", "[ nimi jan ]", "o tawa anpa _ weka")
+        note("r", 2, "sitelen lili")
+        note("r", 3, "linja sin")
+
+    # a sentence, step by step
+    y = KY + KBH + 52
+    rect(40, y, W - 80, 214, "#ffffff", 18)
+    say(68, y + 46, "Try it", "o pali", 25, weight=700)
+    steps = [("mi", 0, 4), ("toki", 4, 0), ("pona", 7, 0)]
+    x = 68
+    for w, n, slot in steps:
+        rect(x, y + 72, 140, 112, KEY, 9)
+        mx, my = x + 70, y + 128
+        for i, s in enumerate(LAYOUT[0][n]["w"]):
+            if not s: continue
+            dx, dy = OFF.get(i, (0, 0)); hot = i == slot
+            px, py = mx + dx * 51, my + dy * 39
+            if hot:
+                out.append(f'<circle cx="{px}" cy="{py}" r="{16 if i else 26}" fill="{ACC}"/>')
+            centered(px, py, UCSUR[s], 23 if i else 40, "#fff", True, 1 if hot or not i else .6)
+        x += 140
+        if en:
+            text(x + 14, y + 122, "Flick down" if slot else "Tap", 20, MUTED); text(x + 14, y + 152, w, 26, weight=700)
+        else:
+            if slot: line([(x + 32, y + 88), (x + 32, y + 112)], ACC, 4, arrow=True)
+            else: text(x + 14, y + 114, UCSUR["luka"], 32, MUTED, glyphs=True)
+            text(x + 12, y + 170, UCSUR[w], 44, glyphs=True)
+        x += (134 if slot else 88) if en else 90
+    ax = x + 14 if en else x + 40
+    line([(ax, y + 128), (ax + 44, y + 128)], ACC, 4, arrow=True)
+    if en: text(ax + 66, y + 139, "mi toki pona", 32, weight=700)
+    else: text(ax + 84, y + 152, sp("mi toki pona"), 64, glyphs=True)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><marker id="head" '
+            f'viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="{ACC}"/></marker></defs>'
+            + "".join(out) + "</svg>")
+
+RENDER = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:%d,height:%d},deviceScaleFactor:2});
+for(const [h,o] of JSON.parse(process.argv[2])){await p.goto('file://'+h);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:o});}
+await b.close();})();""" % (W, H)
+with tempfile.TemporaryDirectory() as d:
+    jobs = []
+    for lang in ("en", "sp"):
+        page = pathlib.Path(d, lang + ".html")
+        page.write_text(f'<!doctype html><meta charset="utf-8"><style>@font-face{{font-family:SP;src:url("{FONT.as_uri()}")}}'
+                        f'body{{margin:0}}svg{{display:block}}</style>{draw(lang)}')
+        jobs.append([str(page), str(ROOT / f"docs/guide-{lang}.png")])
+    js = pathlib.Path(d, "render.js"); js.write_text(RENDER)
+    subprocess.run(["node", str(js), json.dumps(jobs)], check=True)
+    print("wrote", *(os.path.relpath(o, ROOT) for _, o in jobs))
