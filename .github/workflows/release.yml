@@ -1,0 +1,39 @@
+name: Release
+
+# Pushing a tag such as v0.10 builds the Keyman package and the Android app and publishes both as a release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build the Keyman package
+        run: |
+          npm install -g @keymanapp/kmc@18.0.255
+          kmc --no-error-reporting build keyman/ilo_puliku
+      - name: Build the Android app
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # fixed file names: the README links to releases/latest/download/<name>
+          cp keyman/ilo_puliku/build/ilo_puliku.kmp ilo_puliku.kmp
+          cp android/app/build/outputs/apk/debug/app-debug.apk ilo-puliku.apk
+          gh release create "$GITHUB_REF_NAME" ilo_puliku.kmp ilo-puliku.apk \
+            --title "ilo Puliku $GITHUB_REF_NAME" \
+            --notes "How to install: https://github.com/$GITHUB_REPOSITORY#install-on-your-phone"
