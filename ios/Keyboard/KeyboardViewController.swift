@@ -285,6 +285,7 @@ final class KeyboardViewController: UIInputViewController {
     private func deleteKey() -> FlickKey {
         let key = sideKey("⌫", label: "Delete", preview: { _ in (nil, "1 letter") },
                           pick: { [weak self] _ in self?.proxy.deleteBackward() })
+        key.setIcon("delete.left", pointSize: size(18))
         key.onRepeat = { [weak self] in self?.proxy.deleteBackward() }
         return key
     }

@@ -99,7 +99,7 @@ final class FlickKey: UIView {
         edgeLabels[0].frame = CGRect(x: 2, y: nudge(edgeLabels[0]), width: sideW - 2, height: h)
         edgeLabels[1].frame = CGRect(x: 4, y: 1 + nudge(edgeLabels[1]), width: w - 8, height: topH)
         edgeLabels[2].frame = CGRect(x: w - sideW, y: nudge(edgeLabels[2]), width: sideW - 2, height: h)
-        edgeLabels[3].frame = CGRect(x: 4, y: h - bottomH - 1 + nudge(edgeLabels[3]), width: w - 8, height: bottomH)
+        edgeLabels[3].frame = CGRect(x: 4, y: h - bottomH - 3 + nudge(edgeLabels[3]), width: w - 8, height: bottomH)
         layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
     }
 

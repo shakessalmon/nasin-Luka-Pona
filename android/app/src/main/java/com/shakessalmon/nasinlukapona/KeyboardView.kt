@@ -467,7 +467,8 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
         if (w > maxW && w > 0f) textPaint.textSize = px * max(0.5f, maxW / w)
         val fm = textPaint.fontMetrics
         // the sitelen pona glyphs sit high in their line, so they are nudged down
-        val nudge = if (glyph) textPaint.textSize * 0.1f else 0f
+        // and the space mark sits low, so it is moved up
+        val nudge = if (glyph) textPaint.textSize * 0.1f else if (s == "␣") -textPaint.textSize * 0.2f else 0f
         canvas.drawText(s, cx, cy - (fm.ascent + fm.descent) / 2 + nudge, textPaint)
     }
 
