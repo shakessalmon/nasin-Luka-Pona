@@ -250,6 +250,9 @@ def draw(lang):
     letters(800, y + 28, ABCJ, "SRO", "ABC DEF: as on Japanese phones" if en else "")
     text(757, y + 118, "⇧", 34, anchor="middle")
     line([(738, y + 146), (776, y + 146)], ACC, 4, arrow=True); line([(776, y + 166), (738, y + 166)], ACC, 4, arrow=True)
+    # signature
+    if en: text(W - 210, H - 20, "by jan Sake", 20, MUTED, "end")
+    text(W - 40, H - 18, sp("jan [ soweli akesi kala epiku ]"), 26, MUTED, "end", glyphs=True)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><marker id="head" '
             f'viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="{ACC}"/></marker></defs>'
             + "".join(out) + "</svg>")
