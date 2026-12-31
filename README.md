@@ -15,22 +15,7 @@ One tap or one flick types one whole word.
   `mi` ↓, `sina` ↑, `ona` ←, `ike` ↓ (`pona` is the tap on that key), `lili` ← / `suli` →, `monsi` ← / `sinpin` →, `anpa` ↓.
 - Keys show sitelen pona glyphs; the keyboard types Latin text (`toki `, with the space added for you).
 
-## Install on your phone
-
-ilo Puliku runs in [Keyman](https://keyman.com), a free keyboard app.
-
-1. Install Keyman: [**iPhone and iPad** (App Store)](https://apps.apple.com/us/app/keyman/id933676545) · [**Android** (Google Play)](https://play.google.com/store/apps/details?id=com.tavultesoft.kmapro)
-2. On the phone, download the keyboard: [**ilo_puliku.kmp**](https://github.com/shakessalmon/nasin-Luka-Pona/releases/latest/download/ilo_puliku.kmp)
-3. Install it in Keyman:
-   - **iPhone, iPad:** open the downloaded file with Keyman, or in Keyman choose Settings › Install From File.
-   - **Android:** in Keyman, choose Settings › Install Keyboard or Dictionary › Install from local file, and pick the file in Downloads.
-4. To use it in other apps:
-   - **iPhone, iPad:** Settings › General › Keyboard › Keyboards › Add New Keyboard… › Keyman, then turn on Allow Full Access ([Keyman needs it](https://help.keyman.com/products/iphone-and-ipad/current-version/start/installing-system-keyboard) on iOS 16 and later).
-   - **Android:** turn on Keyman in the phone's keyboard settings and choose it as the keyboard.
-
-There is also an early [Android app](#android-keyboard) that works without Keyman. The [iPhone app](#ios-keyboard) has to be built with Xcode for now.
-
-**Or try it in the browser first:** open `web/index.html` on a phone, or the GitHub Pages site: https://shakessalmon.github.io/nasin-Luka-Pona/web/. The page is in toki pona; tap "English" at the top for English.
+**Try the web prototype:** open `web/index.html` on a phone, or the GitHub Pages site: https://shakessalmon.github.io/nasin-Luka-Pona/web/. The page is in toki pona; tap "English" at the top for English.
 
 ## Layers
 
@@ -82,11 +67,10 @@ flick its ABC key to type sitelen pona (UCSUR) with cartouches and long glyphs. 
 It reads the same `data/` files and font, and it has no internet permission.
 Unlike iOS, it can be installed without a store or a developer account:
 
-1. On the phone, download [**ilo-puliku.apk**](https://github.com/shakessalmon/nasin-Luka-Pona/releases/latest/download/ilo-puliku.apk).
-2. Open it. Allow your browser or file app to install unknown apps when asked.
+1. On GitHub, open **Actions › Android build**, pick the latest green run, and download **ilo-puliku-apk** under Artifacts (you need to be signed in).
+2. Unzip it and open `app-debug.apk` on the phone. Allow your browser or file app to install unknown apps when asked.
 3. Open the app, tap **Open keyboard settings**, turn on ilo Puliku, then **Choose keyboard**.
 
-It is a first version and has had little testing on real phones.
 The debug build is signed with the fixed key in `android/app/debug.keystore`, so a newer build installs over an older one.
 TalkBack support (reading the keys aloud) is not done yet.
 
