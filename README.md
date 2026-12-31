@@ -1,6 +1,6 @@
-# nasin Luka Pona
+# ilo Puliku
 
-*nasin luka pona* — “the good way of the hand”: a flick keyboard for [toki pona](https://tokipona.org/), modeled on the Japanese 12-key flick pad.
+*ilo Puliku* — “the flick tool” (called *nasin Luka Pona* until December 2026): a flick keyboard for [toki pona](https://tokipona.org/), modeled on the Japanese 12-key flick pad.
 One tap or one flick types one whole word.
 
 - **Tap** a key for the word in the middle; **flick** left, up, right or down for the words around it.
@@ -46,13 +46,13 @@ Hold ⌫ to keep deleting letters. Keys click when Keyboard Clicks is on in Sett
 4. Connect the iPhone with a cable. On the iPhone, turn on Settings › Privacy & Security › Developer Mode (it appears after the iPhone has been connected to Xcode once) and restart.
 5. Choose the iPhone as the run destination and press Run.
 6. The first time, trust your certificate on the iPhone: Settings › General › VPN & Device Management.
-7. Settings › General › Keyboard › Keyboards › Add New Keyboard… › nasin Luka Pona.
+7. Settings › General › Keyboard › Keyboards › Add New Keyboard… › ilo Puliku.
 
 With a free Apple ID the app stops working after 7 days. Press Run in Xcode again to reinstall it.
 
 ## Keyman keyboard
 
-`keyman/` has nasin Luka Pona as a [Keyman](https://keyman.com) keyboard, for the free Keyman apps on iPhone, iPad and Android.
+`keyman/` has ilo Puliku as a [Keyman](https://keyman.com) keyboard, for the free Keyman apps on iPhone, iPad and Android.
 Like the app, it shows sitelen pona glyphs on the keys and types Latin letters;
 flick its ABC key to type sitelen pona (UCSUR) with cartouches and long glyphs. See [keyman/README.md](keyman/README.md).
 
@@ -62,9 +62,9 @@ flick its ABC key to type sitelen pona (UCSUR) with cartouches and long glyphs. 
 It reads the same `data/` files and font, and it has no internet permission.
 Unlike iOS, it can be installed without a store or a developer account:
 
-1. On GitHub, open **Actions › Android build**, pick the latest green run, and download **nasin-luka-pona-apk** under Artifacts (you need to be signed in).
+1. On GitHub, open **Actions › Android build**, pick the latest green run, and download **ilo-puliku-apk** under Artifacts (you need to be signed in).
 2. Unzip it and open `app-debug.apk` on the phone. Allow your browser or file app to install unknown apps when asked.
-3. Open the app, tap **Open keyboard settings**, turn on nasin Luka Pona, then **Choose keyboard**.
+3. Open the app, tap **Open keyboard settings**, turn on ilo Puliku, then **Choose keyboard**.
 
 The debug build is signed with the fixed key in `android/app/debug.keystore`, so a newer build installs over an older one.
 TalkBack support (reading the keys aloud) is not done yet.

@@ -1,8 +1,9 @@
-nasin Luka Pona Change History
-==============================
+ilo Puliku Change History
+=========================
 
 0.10 (2026-12-16)
 -----------------
+* New name: ilo Puliku (keyboard id ilo_puliku). It was nasin Luka Pona (nasin_luka_pona) before
 * Changes from the review: one font file (nasin nanpa, UCSUR version) for the keys and the text;
   one touch layout (phone, also used on tablets); target "mobile"; language tok-Zzzz;
   the font is no longer embedded in the CSS or the help page

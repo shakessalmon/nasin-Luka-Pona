@@ -9,8 +9,8 @@ struct ContentView: View {
         NavigationStack {
             Form {
                 Section("Turn on the keyboard") {
-                    Text("1. Open Settings › General › Keyboard › Keyboards › Add New Keyboard… and pick nasin Luka Pona. Full Access is not needed.")
-                    Text("2. In any text field, hold \(Image(systemName: "globe")) and choose nasin Luka Pona.")
+                    Text("1. Open Settings › General › Keyboard › Keyboards › Add New Keyboard… and pick ilo Puliku. Full Access is not needed.")
+                    Text("2. In any text field, hold \(Image(systemName: "globe")) and choose ilo Puliku.")
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
@@ -32,7 +32,7 @@ struct ContentView: View {
                     Text("Right column: ⌫ (tap for a letter, flick for a word, hold to repeat) · space (flick for :) · punctuation (tap . ← , ↑ ? ↓ !) · return.")
                 }
             }
-            .navigationTitle("nasin Luka Pona")
+            .navigationTitle("ilo Puliku")
         }
     }
 }

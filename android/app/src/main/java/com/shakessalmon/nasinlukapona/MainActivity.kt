@@ -33,9 +33,9 @@ class MainActivity : Activity() {
         })
 
         line("Turn on the keyboard", 18f)
-        line("1. Turn on nasin Luka Pona in the keyboard settings. The app has no internet access, so nothing you type leaves the phone.")
+        line("1. Turn on ilo Puliku in the keyboard settings. The app has no internet access, so nothing you type leaves the phone.")
         button("Open keyboard settings") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
-        line("2. Choose nasin Luka Pona as your keyboard.")
+        line("2. Choose ilo Puliku as your keyboard.")
         button("Choose keyboard") { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() }
 
         line("Try it", 18f)

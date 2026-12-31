@@ -128,7 +128,7 @@ class KeyboardView(context: Context, private val ime: NasinIME) : View(context) 
     init {
         isSoundEffectsEnabled = true
         isHapticFeedbackEnabled = true
-        contentDescription = "nasin Luka Pona"
+        contentDescription = "ilo Puliku"
         rebuild()
     }
 

@@ -3,7 +3,7 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-        android:label="nasin Luka Pona"
+        android:label="ilo Puliku"
         android:theme="@style/AppTheme">
 
         <activity
@@ -18,7 +18,7 @@
         <service
             android:name=".NasinIME"
             android:exported="true"
-            android:label="nasin Luka Pona"
+            android:label="ilo Puliku"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />

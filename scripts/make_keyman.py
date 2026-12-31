@@ -1,6 +1,6 @@
 # Generate the Keyman keyboard (rules, touch layout, CSS, font, help pages) from data/layout.json.
 # usage: python3 scripts/make_keyman.py KEYBOARD_DIR [--version X.Y]
-#   KEYBOARD_DIR: the Keyman project folder, e.g. keyman/nasin_luka_pona (its name is the keyboard id)
+#   KEYBOARD_DIR: the Keyman project folder, e.g. keyman/ilo_puliku (its name is the keyboard id)
 # The keyboard types toki pona words in Latin letters (sitelen Lasina) or as sitelen pona characters (UCSUR);
 # flicking the ABC key switches between the two. Each has its own set of layers: "default", "l2", ... and
 # "s_default", "s_l2", ... with the same keys.
@@ -197,7 +197,7 @@ json.dump({"phone": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), 
 # ---- rules
 words = sorted({w for l in LAYOUT for k in l for w in k["w"] if w})
 letters = "abcdefghijklmnopqrstuvwxyz"
-name = "nasin Luka Pona"
+name = "ilo Puliku"
 out = []; w = out.append
 w(f"c {name}: a flick keyboard for toki pona. One tap or flick types one whole word,")
 w("c in Latin letters or as a sitelen pona character (UCSUR).")

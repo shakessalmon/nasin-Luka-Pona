@@ -589,7 +589,7 @@
 .kmw-key#s_abcj-T_case::before,
 .kmw-key#s_abcj-T_s_apos::before,
 .kmw-key#s_abcj-T_p_period::before {
-  position: absolute; font-family: "nasin_luka_pona__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; top: 6cqh; left: 0; right: 0; text-align: center;
+  position: absolute; font-family: "ilo_puliku__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; top: 6cqh; left: 0; right: 0; text-align: center;
 }
 .kmw-key#default-T_ni::after,
 .kmw-key#default-T_li::after,
@@ -689,7 +689,7 @@
 .kmw-key#s_abcj-T_sp_space::after,
 .kmw-key#s_abcj-T_sp_dot::after,
 .kmw-key#s_abcj-T_case::after {
-  position: absolute; font-family: "nasin_luka_pona__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; bottom: 6cqh; left: 0; right: 0; text-align: center;
+  position: absolute; font-family: "ilo_puliku__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; bottom: 6cqh; left: 0; right: 0; text-align: center;
 }
 #default-T_ni .kmw-key-text::before,
 #default-T_li .kmw-key-text::before,
@@ -857,7 +857,7 @@
 #s_abcj-T_case .kmw-key-text::before,
 #s_abcj-T_s_apos .kmw-key-text::before,
 #s_abcj-T_p_period .kmw-key-text::before {
-  position: absolute; font-family: "nasin_luka_pona__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; left: 7cqw; top: 50%; transform: translateY(-50%);
+  position: absolute; font-family: "ilo_puliku__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; left: 7cqw; top: 50%; transform: translateY(-50%);
 }
 #default-T_ni .kmw-key-text::after,
 #default-T_li .kmw-key-text::after,
@@ -973,7 +973,7 @@
 #s_abcj-T_case .kmw-key-text::after,
 #s_abcj-T_s_apos .kmw-key-text::after,
 #s_abcj-T_p_period .kmw-key-text::after {
-  position: absolute; font-family: "nasin_luka_pona__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; right: 7cqw; top: 50%; transform: translateY(-50%);
+  position: absolute; font-family: "ilo_puliku__osk", "nasin-nanpa-UCSUR", "nasin-nanpa", sans-serif; font-size: 0.5em; font-size: 20cqh; line-height: 1; opacity: 0.6; pointer-events: none; white-space: nowrap; visibility: visible; display: block; height: auto; max-width: none; vertical-align: baseline; right: 7cqw; top: 50%; transform: translateY(-50%);
 }
 .kmw-key#default-T_abc::before { content: "\F1960 \F1954 "; }
 #default-T_ni .kmw-key-text::before { content: "\F1946 "; }

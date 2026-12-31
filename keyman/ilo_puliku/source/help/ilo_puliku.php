@@ -1,18 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nasin Luka Pona</title>
-<style>
-@font-face { font-family: "nasin-nanpa"; src: url(nasin-nanpa-UCSUR.ttf) format("truetype"); }
+<?php
+  $pagetitle = 'ilo Puliku';
+  $pagestyle = <<<END
 p, li, table { font: 11pt sans-serif; }
 th, td { padding: 2px 1em 2px 0; text-align: left; }
 .sp { font-family: "nasin-nanpa", sans-serif; font-size: 1.4em; }
-</style>
-</head>
-<body>
-<h1>nasin Luka Pona</h1>
+END;
+  require_once('header.php');
+?>
 <p>A flick keyboard for toki pona, modeled on the Japanese 12-key flick pad.
 One tap or one flick types one whole word, in Latin letters (sitelen Lasina) or as a sitelen pona character (UCSUR).</p>
 <ul>
@@ -96,5 +90,3 @@ Made by jan Sake and ilo Claude. Font: nasin nanpa by jan Itan (MIT License).</p
 <tr><td>About toki pona</td><td><span class="sp">󱥕</span> pu</td><td><span class="sp">󱦈</span> ku</td><td><span class="sp">󱦄</span> kokosila</td><td></td><td></td></tr>
 <tr><td>Middle &amp; mirror</td><td><span class="sp">󱦂</span> meso</td><td></td><td></td><td><span class="sp">󱥿</span> jasima</td><td></td></tr>
 </table>
-</body>
-</html>

@@ -1,13 +1,13 @@
-c nasin Luka Pona: a flick keyboard for toki pona. One tap or flick types one whole word,
+c ilo Puliku: a flick keyboard for toki pona. One tap or flick types one whole word,
 c in Latin letters or as a sitelen pona character (UCSUR).
 c Generated from data/layout.json by scripts/make_keyman.py in https://github.com/shakessalmon/nasin-Luka-Pona
-store(&NAME) 'nasin Luka Pona'
+store(&NAME) 'ilo Puliku'
 store(&COPYRIGHT) '© 2026 ilo Puliku contributors'
 store(&VERSION) '17.0'
 store(&KEYBOARDVERSION) '0.10'
 store(&TARGETS) 'mobile'
-store(&LAYOUTFILE) 'nasin_luka_pona.keyman-touch-layout'
-store(&KMW_EMBEDCSS) 'nasin_luka_pona.css'
+store(&LAYOUTFILE) 'ilo_puliku.keyman-touch-layout'
+store(&KMW_EMBEDCSS) 'ilo_puliku.css'
 
 c the output the keyboard was last switched to: '1' = sitelen pona; kept between uses
 store(spmode) '0'

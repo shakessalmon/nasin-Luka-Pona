@@ -18,9 +18,9 @@ jobs:
       - name: Install kmc
         run: npm install -g @keymanapp/kmc@18.0.255
       - name: Build the keyboard package
-        run: kmc --no-error-reporting build keyman/nasin_luka_pona
+        run: kmc --no-error-reporting build keyman/ilo_puliku
       - name: Upload the package
         uses: actions/upload-artifact@v4
         with:
-          name: nasin_luka_pona-kmp
-          path: keyman/nasin_luka_pona/build/nasin_luka_pona.kmp
+          name: ilo_puliku-kmp
+          path: keyman/ilo_puliku/build/ilo_puliku.kmp
