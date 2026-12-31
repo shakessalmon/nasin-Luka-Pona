@@ -11,6 +11,8 @@ nasin Luka Pona Change History
   middle dot (tap), 「 (←), 」 (↑) and the sitelen pona colon (↓); the space key types the
   ideographic space (tap), [ (←) and ] (↑). ? and ! move to layer 3 (↑ on ( and {).
   。 and 、 are gone: they break a cartouche
+* A second ABC layout, ABC DEF ... as on the Japanese kana keyboard: flick the top left key on the ABC layer
+  to switch between it and sronhatie (still the default)
 
 0.9 (2026-12-15)
 ----------------

@@ -15,8 +15,8 @@ Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise
 `scripts/make_keyman.py` writes these files from `data/layout.json`, `data/words.json` and `fonts/`:
 
 - `source/nasin_luka_pona.kmn`: the rules (words with their spaces, punctuation, delete word, ABC)
-- `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, six layers for each output
-  (layer 1; layers 2 and 3 for one word or kept open; ABC), named `default`, `l2`, ... and `s_default`, `s_l2`, ...
+- `source/nasin_luka_pona.keyman-touch-layout`: the keys and flicks, seven layers for each output
+  (layer 1; layers 2 and 3 for one word or kept open; ABC in two layouts), named `default`, `l2`, ... and `s_default`, `s_l2`, ...
 - `source/nasin_luka_pona.css`: the small flick labels around each key
 - `source/nasin-nanpa-UCSUR.ttf`: the package's font (OSK and display font), from `fonts/nasin-nanpa-4.0.2-UCSUR.otf`.
   The keyboards repository asks for one font file (two files both named "nasin-nanpa" inside cannot be installed
@@ -25,7 +25,8 @@ Private Use Area (the UCSUR glyphs) are accepted there is to be asked. Otherwise
 
 The other files (`.kps`, `.kpj`, `README.md`, `HISTORY.md`, `LICENSE.md`, `readme.htm`) are written by hand.
 After changing the layout, run the script again and rebuild.
-Keyman needs the globe key (`K_LOPT`) on every layer, so the output switch is on the ABC key's flicks.
+Keyman needs the globe key (`K_LOPT`) on every layer, so the output switch is on the ABC key's flicks
+and the ABC layout switch (sronhatie, or ABC DEF ... as on the Japanese kana keyboard) on the back key's flicks.
 
 ## Build
 

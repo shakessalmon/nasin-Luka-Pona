@@ -36,6 +36,10 @@ DIRS = ["w", "n", "e", "s"]                    # flick slots 1..4 = left, up, ri
 # sronhatie (Thumb-Key's English layout) with 4-way flicks, as in the app
 ABC = [["s","","","w","j"],["r","","","","g"],["o","u","","","b"],["n","","","m",""],["h","k","q","p","x"],["a","l","","",""],
        ["t","","v","c",""],["i","","f","z",""],["e","d","y","",""],["case","-","~","*","%"],["'","\"","(",")",""],["@","#","/","&","_"]]
+# The other ABC layout: the letters where the iOS Japanese (kana) keyboard has them in its ABC mode. Flicking the
+# back key on the ABC layer switches between the two, and the keyboard keeps the choice.
+ABCJ = [["@","#","/","&","_"],["a","b","c","",""],["d","e","f","",""],["g","h","i","",""],["j","k","l","",""],["m","n","o","",""],
+        ["p","q","r","s",""],["t","u","v","",""],["w","x","y","z",""],["case","-","~","*","%"],["'","\"","(",")",""],[".",",","?","!",""]]
 SYM_ID = {"-":"hyphen","~":"tilde","*":"star","%":"percent","'":"apos","\"":"quote","(":"lparen",")":"rparen",
           "@":"at","#":"hash","/":"slash","&":"amp","_":"under"}
 # Latin punctuation: the punctuation key [tap, left, up, (right unused), down] and the space key's colon
@@ -59,6 +63,7 @@ def kid(s, letters=False, sp=False):
     if s == "case": return "T_case"
     if letters and len(s) == 1 and s.isalpha(): return "T_l_" + s   # a, e, n and o are also words
     if s in WORDS: return ("T_sp_" if sp else "T_") + s
+    if letters and s in PUNCT.values(): return "T_p_" + next(n for n, c in PUNCT.items() if c == s)   # ABCJ
     if sp and s in CTRL_ID: return CTRL_ID[s]
     if sp and s == "?": return "T_sp_question"
     if sp and s == "!": return "T_sp_excl"
@@ -133,7 +138,7 @@ def side(id_, text, flick=None, nxt=None, sp=1, here=None):
     return k
 
 def layer(mode, keys12, sp):
-    """mode: default (layer 1), l2, l2k (kept open), l3, l3k, abc; sp: the sitelen pona set of layers"""
+    """mode: default (layer 1), l2, l2k (kept open), l3, l3k, abc, abcj; sp: the sitelen pona set of layers"""
     L = lambda m: "s_" + m if sp else m
     lid = L(mode)
     word_next = L("default") if mode in ("l2", "l3") else None   # layers 2 and 3 are for one word unless kept open
@@ -141,8 +146,11 @@ def layer(mode, keys12, sp):
     # sp=0 so that the flicks work.
     to_other = ("T_to_lat", "lasina", "default") if sp else ("T_to_sp", glyph("sitelen") + glyph("pona"), "s_default")
     left = [
-        side("T_back", glyph("toki"), nxt=L("default"), sp=2) if mode == "abc" else
-        side("T_abc", "ABC", nxt=L("abc"), sp=0, flick={d: to_other for d in "nwes"}),
+        # on the ABC layers: tap = back to the words; flick any way = the other ABC layout (its first keys show above)
+        side("T_back", glyph("toki"), nxt=L("default"), sp=0,
+             flick={d: ("T_to_abcj", "ABC", L("abcj")) if mode == "abc" else ("T_to_abc", "SRO", L("abc")) for d in "nwes"})
+        if mode in ("abc", "abcj") else
+        side("T_sp_abc" if sp else "T_abc", "ABC", nxt=L("abc"), sp=0, flick={d: to_other for d in "nwes"}),
         # tap = the layer for one word, flick any way = keep it open.
         # sp=0: Keyman ignores flicks on special (sp) keys that switch layers.
         side("T_back2" if mode in ("l2", "l2k") else "T_l2", glyph("toki") if mode in ("l2", "l2k") else glyph("soweli"),
@@ -174,13 +182,13 @@ def layer(mode, keys12, sp):
     ]
     if sp and mode in ("l3", "l3k"):
         keys12 = keys12[:9] + CTRL_ROW
-    rows = [{"id": r + 1, "key": [left[r]] + [wordkey(keys12[r*3+c], word_next, mode == "abc", sp) for c in range(3)] + [right[r]]}
+    rows = [{"id": r + 1, "key": [left[r]] + [wordkey(keys12[r*3+c], word_next, mode in ("abc", "abcj"), sp) for c in range(3)] + [right[r]]}
             for r in range(4)]
     return {"id": lid, "row": rows}
 
 g = lambda l: [k["w"] for k in LAYOUT[l]]
 LAYERS = [layer(m, keys, sp) for sp in (False, True)
-          for m, keys in (("default", g(0)), ("l2", g(1)), ("l2k", g(1)), ("l3", g(2)), ("l3k", g(2)), ("abc", ABC))]
+          for m, keys in (("default", g(0)), ("l2", g(1)), ("l2k", g(1)), ("l3", g(2)), ("l3k", g(2)), ("abc", ABC), ("abcj", ABCJ))]
 plat = {"fontsize": "1.2em", "layer": LAYERS, "defaultHint": "none"}
 # one layout: Keyman uses the phone layout on tablets too
 json.dump({"phone": plat}, open(os.path.join(SRC, ID + ".keyman-touch-layout"), "w"),
@@ -204,6 +212,8 @@ w(f"store(&KMW_EMBEDCSS) '{ID}.css'")
 w("")
 w("c the output the keyboard was last switched to: '1' = sitelen pona; kept between uses")
 w("store(spmode) '0'")
+w("c the layout of the ABC layer: '1' = as on the Japanese kana keyboard (ABC DEF ...), '0' = sronhatie; also kept")
+w("store(abcj) '0'")
 w("")
 w("begin Unicode > use(main)")
 w("begin NewContext > use(newcontext)")
@@ -229,6 +239,12 @@ w("c switching the output (the layer comes from the touch layout)")
 w("+ [T_to_sp] > set(spmode = '1') save(spmode)")
 w("+ [T_to_lat] > set(spmode = '0') save(spmode)")
 w("")
+w("c switching the ABC layout; the ABC key opens the one last used")
+w("+ [T_to_abcj] > set(abcj = '1') save(abcj)")
+w("+ [T_to_abc] > set(abcj = '0') save(abcj)")
+w("if(abcj = '1') + [T_abc] > layer('abcj')")
+w("if(abcj = '1') + [T_sp_abc] > layer('s_abcj')")
+w("")
 w("c Latin words: a space before the word if needed, and one after it")
 for x in words:
     w(f"any(nonspace) + [T_{x}] > context ' {x} '")
@@ -252,8 +268,9 @@ w("+ [T_case] > nul")
 w("")
 w("c Latin punctuation goes right after the word: drop the space that was added")
 for n, lat in PUNCT.items():
-    w(f"' ' + [T_{n}] > '{lat}' ' '")
-    w(f"+ [T_{n}] > '{lat}' ' '")
+    for pre in ("T_", "T_p_") if n != "colon" else ("T_",):     # T_p_: the key on the ABC layer
+        w(f"' ' + [{pre}{n}] > '{lat}' ' '")
+        w(f"+ [{pre}{n}] > '{lat}' ' '")
 w("+ [T_space] > ' '")
 w("c sitelen pona punctuation and space")
 for i, (o, _) in SP_PUNCT.items():
@@ -274,7 +291,7 @@ w("' ' + [T_delword] > nul")
 w("+ [T_delword] > nul")
 w("")
 w("c layer keys only switch layers (nextlayer in the touch layout)")
-for k in ("T_abc", "T_back", "T_l2", "T_l3", "T_back2", "T_back3", "T_keep2", "T_keep3", "T_empty"):
+for k in ("T_abc", "T_sp_abc", "T_back", "T_l2", "T_l3", "T_back2", "T_back3", "T_keep2", "T_keep3", "T_empty"):
     w(f"+ [{k}] > nul")
 open(os.path.join(SRC, ID + ".kmn"), "w").write("\n".join(out) + "\n")
 
@@ -289,8 +306,8 @@ def flick_css():
                 if "flick" not in k or k["id"] in ("T_l2", "T_l3", "T_back2", "T_back3"):
                     continue                              # those flicks only keep the layer open
                 for d, sub in k["flick"].items():
-                    if k["id"] == "T_abc" and d != "n":
-                        continue                          # every flick switches the output; one label shows it
+                    if k["id"] in ("T_abc", "T_sp_abc", "T_back") and d != "n":
+                        continue                          # every flick does the same switch; one label shows it
                     if k["id"] == "T_space" and d in ("n", "e"):
                         continue                          # the space key shows one colon (left) and the word delete (down)
                     sel = where[d].format(lay["id"] + "-" + k["id"])
@@ -319,6 +336,8 @@ make_font(os.path.join(ROOT, DISPLAY_SRC), DISPLAY_FILE)
 # rather than fall back to the browser's default (a serif).
 LATIN_CSS = """/* Latin key labels */
 .kmw-key[id$="-T_abc"] .kmw-key-text,
+.kmw-key[id$="-T_sp_abc"] .kmw-key-text,
+.kmw-key[id*="-T_p_"] .kmw-key-text,
 .kmw-key[id*="-T_l_"] .kmw-key-text,
 .kmw-key[id*="-T_s_"] .kmw-key-text,
 .kmw-key[id$="-T_case"] .kmw-key-text {
@@ -355,6 +374,8 @@ punctuation (tap for a full stop; ← comma, ↑ question mark, ↓ exclamation 
 <li>Flick the ABC key any way to switch between Latin letters and sitelen pona.
 The name of the other script shows above the key: <span class="sp">{glyph("sitelen")}{glyph("pona")}</span> (sitelen pona) or lasina.
 A new text field opens in the output you used last.</li>
+<li>ABC has two layouts: sronhatie from Thumb-Key (the common letters are taps), and ABC DEF … as on the Japanese
+kana keyboard. Flick the top left key on the ABC layer to switch; the keyboard remembers your choice.</li>
 </ul>
 <h2>sitelen pona</h2>
 <p>sitelen pona text uses the UCSUR encoding, and needs a font that supports it to appear correctly.
