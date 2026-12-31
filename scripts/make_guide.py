@@ -2,7 +2,7 @@
 # usage: python3 scripts/make_guide.py
 # Needs Node.js with Playwright (Chromium) to turn the drawing into a PNG. The Latin text is set in Inter.
 # The keyboard is drawn as in the Keyman version: typing Latin letters for English, sitelen pona for sitelen pona.
-import ast, html, json, os, pathlib, subprocess, tempfile
+import ast, html, json, os, pathlib, re, subprocess, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUT = json.load(open(ROOT / "data/layout.json"))
@@ -14,6 +14,8 @@ FONT = ROOT / "fonts/nasin-nanpa-4.0.2-UCSUR.otf"
 MARK = {"[": "\U000F1990", "]": "\U000F1991", "·": "\U000F199C", ":": "\U000F199D", "(": "\U000F1997", ")": "\U000F1998", "_": "\u3000"}
 TICK = .2                      # top of those lines below the baseline, in em
 ARROWS = "⇦⇧⇨⇩"
+VERSION = re.search(r"&KEYBOARDVERSION\) '([\d.]+)'", (ROOT / "keyman/ilo_puliku/source/ilo_puliku.kmn").read_text())[1]
+DATE = "2026-12-31"             # change it when the picture changes
 W, H = 1200, 1860
 INK, MUTED, BG, ACC, SOFT = "#1d2226", "#59636c", "#eef0f2", "#1f6f5c", "#d5e8e1"      # colors of the web version
 BOARD, KEY, SIDE = "#333333", "#777777", "#555555"                                    # and of the Keyman keyboard
@@ -250,7 +252,8 @@ def draw(lang):
     letters(800, y + 28, ABCJ, "SRO", "ABC DEF: as on Japanese phones" if en else "")
     text(757, y + 118, "⇧", 34, anchor="middle")
     line([(738, y + 146), (776, y + 146)], ACC, 4, arrow=True); line([(776, y + 166), (738, y + 166)], ACC, 4, arrow=True)
-    # signature
+    # version and date of the picture, and the signature
+    text(40, H - 20, f"v{VERSION}  {DATE}", 20, MUTED)
     if en: text(W - 210, H - 20, "by jan Sake", 20, MUTED, "end")
     text(W - 40, H - 18, sp("jan [ soweli akesi kala epiku ]"), 26, MUTED, "end", glyphs=True)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><marker id="head" '
