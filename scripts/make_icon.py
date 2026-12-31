@@ -1,4 +1,4 @@
-# Draw the app icon: the sitelen pona glyph for "nasin" in white on the accent green.
+# Draw the app icon: the sitelen pona glyph for "ilo" in white on the accent green.
 # usage: python3 scripts/make_icon.py OUT.svg [--square]
 #   default: rounded square (favicon); --square: full-bleed square (iOS masks the corners itself)
 import json, os, sys
@@ -9,7 +9,7 @@ from fontTools.pens.transformPen import TransformPen
 
 root = os.path.join(os.path.dirname(__file__), "..")
 font = TTFont(os.path.join(root, "fonts/nasin-nanpa-subset.otf"))
-cp = int(next(w for w in json.load(open(os.path.join(root, "data/words.json"))) if w["word"] == "nasin")["ucsur"][2:], 16)
+cp = int(next(w for w in json.load(open(os.path.join(root, "data/words.json"))) if w["word"] == "ilo")["ucsur"][2:], 16)
 glyph = font.getGlyphSet()[font.getBestCmap()[cp]]
 
 SIZE, FILL = 512, 0.62          # the glyph's longer side takes 62% of the icon
