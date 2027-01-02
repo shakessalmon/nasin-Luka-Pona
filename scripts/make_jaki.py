@@ -96,6 +96,8 @@ r(".key .d.pd {", """.key .d.q5 { left: 4px; top: 5px; } .key .d.q6 { right: 4px
 .sp-mode .key.sym .c { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; }
 .sp-mode .key.sym .d { font-family: var(--sans); font-size: 0.8rem; }
 .key .d.pd {""")
+# its own settings: both pages are on the same site, which would share them
+s, n = re.subn(r'localStorage\.(get|set)Item\("', r'localStorage.\1Item("jaki-', s); assert n == 6, n
 # directions
 rx(r"function dirOf\(dx, dy\)\{.*?\n\}\n", """// 0 tap, 1 ←, 2 ↑, 3 →, 4 ↓, 5 ↖, 6 ↗, 7 ↙, 8 ↘. A diagonal is DIAG degrees wide; the others get the rest.
 // A diagonal with nothing in it counts as the nearest straight flick.
