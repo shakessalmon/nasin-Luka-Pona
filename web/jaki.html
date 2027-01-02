@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ilo Puliku jaki</title>
+<meta name="claude:search" content="ilo Puliku, a flick keyboard for toki pona to try in the browser. One tap or flick on a 12-key pad types one whole word, in Latin letters or sitelen pona characters. The page has the keyboard, a text box with a Copy button and a list of where each word is. Formerly nasin Luka Pona.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231f6f5c'/%3E%3Cpath d='M237.3270588235294 134.62588235294123V227.99058823529418H143.96235294117645V134.62588235294123ZM274.67294117647054 227.99058823529418V134.62588235294123H368.03764705882355V227.99058823529418ZM106.61647058823527 115.95294117647063V246.66352941176476C106.61647058823527 257.1203764705883 114.83256470588233 265.33647058823533 125.28941176470587 265.33647058823533H237.3270588235294V396.0470588235295C237.3270588235294 406.503905882353 245.54315294117646 414.7200000000001 256.0 414.7200000000001C266.45684705882354 414.7200000000001 274.67294117647054 406.503905882353 274.67294117647054 396.0470588235295V265.33647058823533H386.7105882352941C397.16743529411764 265.33647058823533 405.3835294117647 257.1203764705883 405.3835294117647 246.66352941176476V115.95294117647063C405.3835294117647 105.49609411764709 397.16743529411764 97.28000000000003 386.7105882352941 97.28000000000003H125.28941176470587C114.83256470588233 97.28000000000003 106.61647058823527 105.49609411764709 106.61647058823527 115.95294117647063Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='18' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: phone-first — output pane on top, 12-key flick grid + side column below (like the iOS Japanese 12-key pad), group legend after */
+@font-face { font-family: "nasin nanpa"; src: url(data:font/woff2;base64,d09GMk9UVE8AAEbYAAwAAAAAfKAAAEaIAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYHUKBpMGyAclywGYACBNAE2AiQDgn4EBgWEfAcgG817JYre+nDcNoChG5W0RxiJsEmT1ZaPSD5Zu2X//3E5OWxzr8w5DWQUIWbWcCYpFmxjQp4a3+LA/iMx8aNW1Nm7dqwWJ+zgvsBJb8Nhyvo8AmHLhhJhZWoaSQU9UVZBgiUHBlFQJW7iC9zej9DYJ7nc4dHNLySMAAEEx2SIcT0RhSJSRMSxqSLVdEU7ppvW0jE9uvLPms5px75ftXQcXenc9q7e7/pj8xdddvwe//xzsvv+dloBdqLAAgwSTtIRhZhJIhs4Xfdb4FGsgQU05Pp75/QuTLfi6sCipe5qrsyXxtwYNuEm3BA7DZGEoBCW+P//b1v/l4FVdQbV94w3OB6/ekB3GzAkjJgxRDCFajFBm8EIBZhJBhYgYGFIZFNCM4UhA5obM9raGNFtnvuwDvf5fWv/idX91Lo7cp7anQ2hCss4oF3WOVHssiqqA+hIslwZQnq/wrfq3B7/I9Uy27ty/fK9r63Dbe+7Z6eUlBITAgE8pEQEAiQAkhDFoJQ6aKbdmh6HmK+cLXk+ndZXuTdFs619wJiwwwbZlkFk0pCkkWYE6CS7c58Yy89NieDC8PSM+w++H66SmxghLTR5654NcUOBst3Bee/NRxi4TR+1GBKjeR/z/d/rlK1QLUuYMe20nIhAb34W5KWBvzc1bf8ClAY8KgCOPEelUKno6MyzS5UuKo+L5v33/wJ//y7ulgvwDliczuDyTsLhKAsEg0EqYReQB8pUpngOdw6pCrkDQF6iEkgqQpmKqXMMlVJwlaoYStd1znXrrgw8T56o/feomKtItW5pKm1DxV1oNuMpT2iVgCP7a729BCS12iUGPlqkEJZ6mstx5sfm9xBjFd+54iMHHENKRYzr3B+2vlfH/uvw7x9ndte5TqvVtlggQAIJtHVY2AOxYmEtoS5SyW5xjUWraAbuxQCejx+OPepxYnfMyN+R2J9f3Pswrok4Mahn238b9YcsBl16QCcHYhEJF8+o0HBNFliEst0p9/1chRXFMrKG5MRcmBvzaF5PI18Ew8mwDTvVjKWFGczBA8VK1rONPRyih+P4uMAeBAoRA4+UMx+EIAJEioQjsUgSko5kIFlInsrl1DDVaaKaNE2ztUBL1Km12qIuHVC3TuqMLgkUIVaKbEU6a0CfyVCHEaKJA5CGkWxy2abBOSoGEJeQDAEDn4QeI4445xF7UBhkHGJOPK3QfMYYJ1CnSauF7ntq17FToZ6hpZK6nm0L9zz20seCEkpaxv6qy0rKktKUmaX89jqrm9EiEitLSuthz9oTvzKQfQlcVL+4//IDTCzK939zRsev/ep71P88MrnukTOyLGaf6IVPcy/MWvykhEb2qD9VvCGkVMST4Z2ufdgTwJNhBMpifpU4eXsylMoglV6yYVB6jb2ndHxyEukxcCAqlSEd8mMw8MUPlMvQphwJfHSK30WH4dZH8CNd3CmXbDxRPd1HGxf8G/EyFozGmwpf2at+jngVn/GzVZ3akIgZKQa96S7FFNrZTHqscznjU5VhYthZTZku+GBXy8Oua1kck+nxxJayzcRTqrMzZmhM6cnIW6wiWzAEj1nOWXQs1CzlQomVDR4fwox1eW8EDNz70rCVGi1wtLFywISFHXpDTkyFV8HwWHvOV9xo3kWxiFbMqks5+72OJ90gbz8ZR10ZsOtFunJ3UvOSjOJkFGp4zjasnIDhK2EsmeEZfxFWwk5+8JdS2ijLZTnMoD/ajBcMuiFlvGugLSw3KIkmGl/sFRw+DEbngdEGbR5tSUyuvpwwlm/9CwwqQhDzTFBjjHRDMDK6duO9cl5DZGQsmbSW8Q9AG29guG/iRqHH61u9xRItCG1EmYe5bG1dPPjhxYN7DYQXf18u+obVoBH8UMFTihOhglJhXA1hw/3FhzTWIssYD6jsFqf0Wq+RdO0pyQNaak1hpcZWi8yp8ER/0Mf1y9n5pebF1f5sfyHku+flbcWkoOrallaFYWhaqrE4el+oUqtrLLVH0r6dQSBn2Rd0/K2Hf4uxVdjgCJ/rHvvWX+VYVlWeZIW4SK1el621sd6p/54u543pB5yCbhsWD9+Nq5Ee06kt1ArThPVz+Xx5Way5a+eWKJm/3dnEXSX1SR/IUmQdsi9DhoU8CW0Pg8JuYTPD3kfII05E2qN4UW3Rm6JPxGTGHJSvlv+s4CoTlYdUPNVeVSC2IPZm7PfqSWpPHC9OE5cdtxcH+JX40vjb8Z8TtiYiiY4kNGlzclJybfJvKSNTzqY8THmuMadqUytT56S+SH2vrdN+l1aVNj69In2+rlJH6x7rXXpav1M/MOizQWbozhBnHDcey2Rn6jMrMu+ZYkw1pqOmT4NnDf7LjJiV5rPm11nurFVZzy12y2bLv7KfZH+wHsgpy1me88Z2xva/3IN57fni/N8CS8HhQleRsdhd8qLUUTqjdG9Za3lb+QV7kn2r/cGQrgpDxd5KZ2W3Q+64VzWu6n7764HVOyQl0mvmuUeW8AQMGmAqqjmCetQ89IlOv7/SQXedWiJS9MhMZZpLRLKTbNWIb0z1KMWUUUtVvzpzozyEPuH1V53DhBa9fGgXrbRMneSBNRwhPVdHVrWiVTWjSjKq/O9LAT2OmpdbnpWkPRzC83XSW38gKmf5TKbhtaYkjCMp17VPzBuKbXG1w5k3qWKUU691VMNW1FQ/1uXpANFUmFvYcLMugUsAQFGANJOOI+MBxt0WHoG9YL70oD4Qmwn6jXHPhbwmBbhVleBUOJxmQ3SVxw2et/bmJJ7O+9ZBKzsGYNjf32CGq/wB+96nsqIDTxS23XqtAQp6vvwJIjhvHCz5EzHCENAhp6A3bsTF8VUkwF23J314uuMQAIBl3TrTQ4CA9RiLGOuJy6rqQ0m4y36uiZ46OZUNYjlZIjFcKmh5dgP2jmNmiqsIE7dSqKsNIA8/zI5AhsIWrJlc60LKDV7HG4VzkNFZG4Y/uJIiIQdlC/5lwJISw6GdUyw21g9L+Ad4CTsKYmPfN9rOIYpLrK6zAIYH5hD7A6JXvvafRquwk8TppxtcVyQb2UufubJ0Dz56y12MBAmf14m3ao+2co/FZVXcVtcXhEovosTfXnrEi+dXXIcsFj+iANZcSgKjQ6jLBtbNDZYRlUQdSaBbcvIpbb04X1mSctcCD48Ugq5jNxS6LDUiL/9V/3/DgVAO2r6ZEMbFY9r6YEtSHFOtJIT00UukVHdBPne8ffjEkftJW/W0zquHz70lpZKbdJlUWsOt+Y1Ofbj8kxWPwu8qPCeuWsL2Dc8HQ1CpfGLPrLX0zjjJzs8Kq6plWICzIpFOtoz70m2CEheNeffeS7FRoRBw5ZdnSW0U5cRSHOl/wd/zys/YrUYoSCEadYFrFCtm/DI721HxQHmhWbGRRwD+stFitd4hg0Zq9zWB1hf8lw7F3XZMaqnmTHeVDBtt2AlgUQbcxK8xqx1O94ZVoMQRLEKEZr7FLzrFqQ2jQeCx1eJaGpUhaHd2VsxX2YBVVr17V+nPmI+/r5qOuc8mF56cISGutUZzzA6lHHOqVjOgt8GJuHl5QtiGT9womHPhTYxGBvitmkAJP7ERt2nbCgHmOCmty8qI0tXJEjkrH6ET7FQJndWWGsap3z3kNffE9++PHEV7PClnwpAKLm7rorZWTzZD98a1IChDADPcOsJAmvkZOu6Mdv9ZdQH2tsptK/cxGC9DWVIqB7CYWpN2bWE/n8RDZgN4uhnomo6piXA5/r8IKwbKLu5HQ7ij9GiFJ+I5Zo/eeoK0JyayATvSz4ams2PqKkXWoc9alpROYjLJgM9SK0aOMBZGgo5lQBFg0MhYIawCFgIhqfXJ9GK8Xl/69rxyXSHgUfjBMYa38kEmblKB+3qY2/TBj4mIT9+u7v3KGYdYiy/xSljfAQDG4tFlnVqvAApjxbNuotisBSSfXMdiBxxfSs+6qqTyB/wGM+LrjZG+J+81wVytozCJhvBzi1uvo/PZOLulL9RbTBuSJhPXrY8B3K++IQ+JG15EC6+WATHd31vWJDHB513TamajvdSOR8EF+f7CTxNVlU4yOpnFhc5pcE8SKmM0D87bLDO6naSScFiXDVHt7ka+syRmb/hT53dQRAtvtwDj6PX2QpPvpuUWLJGIzSvvfCnYBMRG4qovOJ9D2x/ozvEjlwcf+t7k21RG57YfHRH1Mrby0073dPjtmKxIqLyG/xdkLa61Paq+SaWK9r1jtQkIvScYg1Uw4oHZ4jZumxEQvCVJkKs1s3H5pof3Ekcr1G1pf9jDgzFuSAcLj3RIRwwuR2KxliAg+GvXCa2auQmJR7xF6sgGxj18Ci/i79AjIPps9WWZ6VJdOFQYlb25sEr8V92A5B50MIkLJye+u97F1v9s6zs+OFJPkKZenvAub/6JDbB/FcNvJ4z3YTD2AsLD2Mkb2fDmzHUID/CxYp6k+ssYk2CNS8Lvq3iQ6WvcL1NfHJib8n5i9NzvENBBTMKiWyxPwol8jGPd/oSKQp/GPupd94P+hKIkiKOyh3P87bN3Zp2ox4tH+bMLBdvQmFmFZXwnp2Cg2fVULNbazaes96xxLjq1M0fsZHElLfdwiG8Xxdmw5nzYAZEDFUxiXeI+sSn9lNXTUSvezoyUFFLcj2ZIYstwPgv5NCyXQl4K2w5NNbc1wHHNZt15StNaDYfFAQZLdXjJ703n6h5brcmB1U/eGzX6/V/WM2spuIGXtTH0TFuifU/zYjq9aI0aJnY5uwG8lUbL74eKnyAMhGZAmWkUoTntzH1YuYgTTLxmOhGVFE7gT8sWF/ERaTXtR2YkQE5MFjhIggtK+lYjslrJNAty5Mi2E9OKDaELagsSgWxT+wN2M7TTWTUl/3Fl3FO/znePSJU1c6Y3C+2y+aDzY6pAyXX5KNzt7ZkjqvLouM7iKWjK35q4v7oXlvajce6XATQTSvke6u+l5jhfLl6l1VquJ05OuKt7Enxb1KyA9kAyp5AeA+JeR2FNy4rzeQ8FsgzW5H0jSOEQXE+W7mPpW8oI0rfcuDTosEimF+LKBJckOSDHOQs4wQvAfIJLSjSHdmnMsTEQc2HME7/s+OdEN7l0s7DKcbkMByH3ck7DrtzvhnsXWShRivo5z4LMKGAhOautJkTuoLNQAXTZ7ykebvH/DveU1wLXD54qJ/1ir+x5A5TIqrHbdnwdLbQqeuBw10ltCeYQ9mYlKuyJdQ5YVm/6BNtCZGbjFEobjse7QZYcyId46B+0s7ibeSVoF/Wqe3aflNakT2Z4PY6sYD5CfUrJ3T89LHuDUXlQfnowLfGpdo2ekYLQCvARichA8DnUN5g6XxtoNoZTW7e/CUd2b3DY6e8DVOHQQONzpG+wAHALDyHgJoBbc23oEfPREDNbdqE9uBlS7RkGgEUmv4/uftJaBwfPrAHqQckiV7VNQh8Xs0+LzZXoCk4P2UcHfQRsUNliAJstPqOm1VFHrdngCsKZZXHVNrgWyrxCkuFILzpBocEm+rRYTC6eD2bWVA6CRyEyIz8nPKumK8ltOnDgarZREGQ2ZpkBONtf6hD0r3J8kmU8y+j5miTJ8zk0su//ZK5BYva6X4VB9gnSmBd2hIOFxOi4Lcv6bbvZEVTnWVVJpBdtMPF6GzshSkIXkxkuBlk0qyjmQjCmGLyBiqNdwdDfAsUj0ePDGXPvHnthtQ3SH8z1YvMp/9DqetO4mwTtoLAnmCJqOHVutzdhZhpwlYHlwmn+s6TMIyJTBXCterFkYmqUTkXjbhBDOy1NtAs7d9obEaaFzjBOSdu5NYk30FMUYSqOBeK/5FFQosyqHKUkz1GS1lQ5vW5V3DCdj4aXI9IOlr/z9UhIwpebML2lvr2rtvAMBS9oPV1NjhUp43fHEzrSl8lDiVfYlXtYHg56Z/Ej0h64dgSn0cNZ8LynjrP9g0l35lMz1XKVlQUOQGpGlgDKiGzHHVkizZBDk3RJozQb3dywwrU5r9rle/ZZ92TvSfPzLN+zYeJPpea4OREPQNV0Jzv1ZvlPlTNduZyMuUrXb6EJZUez+UYhI9EG2sH4hW2VN9dIYdfiUZfjCRqLIo2ubNaHLMkA0153A4DwmOgorauO4xDWIOeW2nOvLaJOOy9VtrqHcWLlWROB/WhgnQ/PstgIjKva6kIZGQvhrORVEo8mFtt0V3aQtIwu7QdmnbdIomrOWMv9jGVEJnFH7qKdIycVAUFazSVd4ZctE+kA06JJVwQ4DbiEaGitgww4ECYJBosHlz+AGsAfEPcHuZtpqyBBPS5N5Huw+Or1lAw/2iOFLPVV+oWLw0K2ub/asEQGxvz8GZGLKNOl4/zL4psSQ/WMJHBit7B5Q1QlGZqie043ue0WBXRk9tMpxZywhjswu9fkpH0Koq10ku9tlzdUUZHUm6wkf66n8CoJ9PQEcxXXZV7mwG2avCXc9+ue7hvUFQI9f9ZcZJzLOI0biihLCmtDgwxAlmXdCvxJTHsh1ucchCOv98ebD9tLUYZTbL9hirqoiRxbb2zWrKUj/ESEErrUjKcJ6Ix7iCdGZPgvrmPhC8enRI6hde22V5ojYzT8Eke+wCBuMRvAx6UsoKls6bEZf4KPwjnGrjOXQ0zbJOZ0OuRfEx8RIPn55d7vqxmqqZixlCAB5VAQzH38cvbPswSp6TCgo7/WgSjBiqzw6i/sLk6IHc1ilIDELMZmnczuO6Xzp92bu6fKbpBELZ4/r4sCjz+0a9wCkzcdmVvYx1NL20/d9m4vQoLBYkpRMkB1C+nvJxDgMwByHtGBxiaFDeRqjkUYDLXlyszb0ffpPt3OvrJfQRarLa4Er+mO8vvooocW16o2AhBiuX/v5OcOIgqmqpjFQkqKRozEyMlG93tPEP5JsSKO20EM1PV6ktS+Qm7y/Ri+DhdHPP6PfRixWfdXZ8Runb1thmOhVeIlQsbMft/8+g8vptPz8+lnP1zjB3Oa7phSCvLTwTy5RJu3iGcEh07OXdt65iq6Vc5r2/c/2mfRtfHFjQiYso9jjO+QRV1FNMBoeAXjl2DrkEvldpFCE+9mdI5lZYLYQIPm5LO8BiYN4frbJZ598Ql6Sn8q9BJEPVjfIEVqrsn+L2jgNmKewg4q2IgyhkhgOGB7pdubnL8cq5P5rQIShfnU4GcH46jywL1zJw98+Tx4IAlwVRVgXxVSYSJ63O+NGprmk7yHAMybT+idUFO2ZH+w0Y1+XvQedIaZXXoF0q2p6Ipp5TzIBSWSuY3am4iOzTb6JxJc5Q+3zjXUsQ4rJQU8pGzxnxKVMLH3X9lHG+tT5rbde9Gw2p/obna6GMaB324r33OVFUpJeWWmS3PgwpBMwSCm4z0CprDnijO7OxwfxWGBqYElrP8d1/1VWyKPRxcoVVZkdfLX3ZKy18sH9ikO0UMi2ZIOTZJZ1LFJNKY64S53kBgkg7RXGQAxBLVSJ7+lOq2Wm7Igs2BkhrTihVVv6UogyRpOlqkGmo9ikYo0LzDCEQZ6/iO+ZL0MvzOtZBE+opjKr6HEksrAj+HF4Xl+DtpgzUvpaKlJJtdXa9S41qYt2Xw9kiJc4zn7jP8kdPfH5+wET3DLKN0Ul8RDH+/6LtE82ZFtGADJ1iF0stPpzyEak+b1t0iKqHz6Uukbaaf3fCEjFNInOEWCOKV1ScVfBGFDd92jvGbA9xvHmzczLk65Oai88bFlh+uvINh7+PSdWoAuZdo+3g2ssdEaqQleaogVQaCFn4cqlEQuwMtNiLTmMRNXVeUYTPDlnwfGpIdmM3Hk1GAt7TsGN0mpRcwovQpNUoLEN/Iq3pTf8/v7WSB4i5KSOlbIi+4xlJhtBCroxvYFZbQrMckXpQza+d7JVfdnyEOHSZZSkrVwj8LDlMbKsEAazvOwkT7vfiYtTLKuleLH0sWv7NZpATb6VE3LoiKqzXgxNKF+8OvbnVdksMbqx1A5zxVNUl4tJcn1nGeK9bSRb0/aWu9a8g8LF+YfubCaOq87K5Og5laMCBie/2QaI12h8VUcAP/Ya6TJqKEQRWFvG+yal2MLBabtk8TlPst0qafaDo7ocNaMUjHH4jdtWQLA9JRFFDLFjkI4lZQgAvMetW42HhFzGteyoApBapiQG7a/pXRi5zJ3/+mvGe2lkSFvIp0MWVd8zVc8vIBrH6SX0fpityVYFa9J9ipZrXpLlOkXjzQ2jJnjhbT8AcqPnb3c37Yc//4hm+/Qwlm9aeQmzm+pFPlm1kqN2MfsWkh32swE2tdh980u5UP8+Lb4etA3SvSbumhI+giUaZmpYrKQRj7k0248PnsDyq0Lo/rXIwpYXqtFmKdT4P7rz0IVrTpuPo+AsTncfjqpCJ7HZ/Ia19HR3tEXr8S1PMN563BA107s/S5uYwdf1AvSvt48evh7qKDsIIaRV8z2WWFd8L7t3QbUgNr2WbpfWWFlNiNtOdo32PHRGIpw8l/VPCVm/IjuSLyej6tkLNK3yUCrReAx2QNksjAP8Mapw+A2M6qWoxs7S6EZCwlWk1bH/UEWcN9wGnEdA5b4zVsOB0dYL7aJ6xSA4tBjqmriMHbbqgSBMVmk8CX5NhR6XxdQiKnigeDFYK3Gxs033zMtLttl+KawoPsS6zTwkq5pfV/NaYt04c867OFtaEfMuV4bHxzqrPeGUXigfIWKP6ARniiPrVh4jZS1HEpbZkqptvT1imWGTrdVJuXRs/NnbhDi6D6z6Q/iek0Rzqbec0m09FiwJhmSBEq2OhPjVclg5zyX+u8PSYVSSJbnMklXba2lt63MuUhf3Ft6HNIXkENFINsq8Q+18uS2FlKXDiONYOE0YQkkwwwXM7ZCq22rV4NBk/D187qT2E7FvvbolMGvq1FebiEELLxc2rBVS//77bnn+3+gqW965SDfyG0A1fHBGP67h/T5f0ncoWeQqRjKLP7yPxjSVqMPccYpdH9ZUiqL+m8JvsuTkr6Ne4N1xOlGDDL964dGl9kGWnbu5xiZThKLjb7c+ME9674wPEEh0IsJAb2nlxqqBeQwBwNXAIxA/kfkhdZXHsDqZBGC5I6DYRglyVF45qiyAlWufW5nLoTvjyM1B9zLEP1k3NF24keiNXct4U0RgvxRZxz6SRhFw2ysSgpUiXoB0ec6PVSPt1GyLEI0lhVuIU9Pz8bW8fBbztN52AxFXyTqyjM7DyZ5QrIm3YFQ5dzG1EAN1Qvn28mxk8kkufGOWAMlMjIDXgCZXLadzg44K63JtB/zz4OVGGlLdAXK9+o7q6NhHKci5/WPVKM4AFOObyc9h+quGiqlzMk8PlkSgvRYKBJP4/F0gzCFmUA2FVe4PoNFnCshB3M4NyhEMHJHOqjv2bvkFvrp67cO3yX+eG9NPX1ASPWL0gx/vaERZRgEjDzjSFKYFOBK1YPGiOM3AMHB6pe0vzlih5hRQBL0XYIqRttyVk4PaZhUEEEV0+cxkCN58N83EKTAZtzw2DgW1n3p/XGjh1GVPQC4iHi92CLW8W7psNvit2w4AhD+gqQoFEZnCOm8W3foCbhpXOLRIsxMsJiQgYwQO3ZI0GE3dXratTjOsc4ASYEctmgdQS0dj3RHGyXvNJhJLX2dYsFGvlbAYWul100kcT+SufpsStyy3NWfG87cQrrwNNsi2Rq4ZX2W6ae4s37NoZI3r3mBvuE0mXVDIRHuDDHMibI2JFoo6lUATBotbgBpQeBFPnPq/lDGTyvPmjIeC7jn8UuzUOe/j/89M8eFBsIt1DxwYg0v7Hk8PpIhQjU0QOe9K/4a+TopL1JsLxBYtKYvZV5uDu9Cc36HaPyubMD1QT86fqs4ADj/78tHryCSQqCP45ez1z+Y1zojMol8c0meViQhVpdOB3rhZyj0BqxtT7KAtTNm4KpyT2yK/cKcGvNDaonfvGkLcLJRbBeku1TwQmYbWyBtJbJpu/oEqk/t7kdWK7+7dS5kHMchUFLAoVNLNw7boqikIx9FKzWY36X96INKYMRAN3h/NwL64JqOVMDiWhwWEWh3TrcHxx4Zgm7v13+/duLa1cJbdIuuzj/RON8f3k6sU/hEj8ZHXXRkz9Tg4C9Br1oXNaEm1Dqs47HgopkWTJytUMPftHJbsGkH2KIkH6ivAuRHIl3QVfcFTeNGX8wMBOnNyE1PpRSWUNtSKdT7ozq+vSt2u98/LPcFPCowB8bkAvAZ3lPNRSpE6dRcRdxNYA0iNaqARbmcqpgqFHqElXZF1LJSwZnykdLCKE5lsPlRfo76egEeIld8RwhI/4OA7z8DkhgAM+wHuBADQRHvKGaEubjWigBvq8H1kVW6BOCnbiaHTKECp4YymicaAKKMcyTGdZM51pmwgbIRbRZNH3Wrrn70qNqHDtb21vtAdQwtx9v9cfy6Ae2h4WVAH4j2ttYTBAZRbHFoX/Nh8lN4KotVzKkEhTf8SGLa66H67+zamIeddDxKj/1rWZN1aMjX8wU8+DtLl+Km7dCABxyFwwQkW4OPvtx9jrpQ4PL++LNw8kYUBjHQ3vqNxnk+Je1hUt5ay8PBZPsnNLPPbbgvkW4oxHUzI4qjECj5oXCIzawwYp0HIxEEQB0Eqm/JNUsT968g5aJTtaxVoKToKMf71MAWaWu4h2N4dur7rwE8EIXJ/EwfKF3SJJ0QPEeZS07duF8JttDio9VfzoFocXXB8v6yBDlMcyPmFHJcASMbR3qKMzEdJTUEFTlSomRbpjOJUrKSIs3sLAA99U3Hu0qErcE3ooUrHa0IRi4SjcFoR4bYegt+GNBk0/KGvkqNYnG9dUU1uyd+Tw9kjDWGsXZd8sSf2j2JAabUd+tsp4zNyGNeJDDsit1CTRRwLOBi7GtYRm6f634AA3MBONPHYukPZi/gqFBKOiIKCs0JToQs8odjGqtRN+G6EuRCuPtOP4p6x4ydKQyxkwqrjGZ2hT4MZgZvqfQWPoD2Vrq/FmJ/tGI4smsGUXOMUShRWXBxF0cMz9jtSMjOpAIA/X5eeJ8STnFX7ALY9ZqpU2jfduYvmaV3ooE5i9/qrGEJK5qABIqGraVPjTdekb5H53gYmrVf8irQW027VaXHSJfz/f92KhqYq0fxfblNPJ4WtiBQo+CWGulmbGn4BUXjnR/mnL9FT6i626Om1Jy6B156YNbViW7BwoSf1a/+1r2iOSk4PDdjFERyTOKk7kVCXu7FkjPFJgSttKXG+KK9nGFTP/QgLj0Sx/WwW7+YZbJ5PWjNmBbZIii+Hfp44XNS0MFRrONyLldsRh3LjtJ1YesY4H89VBfkXfDv+LLCjELtSRASTGdWCFzUdC7nCVGJ8a9bH3wdkovGkMxkhSgwMYDzap6GJx5hJCY1uDrulvqz3HM36bGyd3hgvlqNlq7nBtyLUriyUuODHYuHX5z96M939I7+Lj59U3z54HP6pKCyPqNOr4XGZLQw+osDWJ2jO95rk3OIA7LvaMA4cLb33Bu9BeD3A32vgLByJ57h36nV/uDi1XySJS4pNMKPGXFNZPOnVzyDyiSEq7PRIWrVNeB8fteAQ/KbQ43OwHRmKEtwOPtTz83eczQ2O45jeEqgWcdoQKkpm/fM6B40+hklLNh6lvwoRJ26o721rKLlV+dT+BvOB7QNgZKqfwhuTEse07kLJx/hR8cfX7w16ULIhT7nG9FkGMx8+2Vrb3t5CyVKPDiiOLmhVO12ou0uSvsEP6X96LvdYK9bjPSHlGWj2x87cxZeyE2ZxyLImrTBAj+tYs5hsEqUhOYcrQFEDuBZSJBEpjbJNfgb2ExTYgVWPrRAC8kNUi9ox305QWEUTpydXYy/izMYrw/cK33awOMK9fzCqalpw0PzWWpHg4fdo/3H456uAodckgUTodJSE3Kdj8/0Do5fvC1+ODjUmloX+DlurZQsLlCHDVUnJjcG7MrJil7Pq6lCQfNiRJUTg2HCZ8kVueVJsykC/ooL2d5ms61bE8Sz8YRqj1ZjQpIBJz9g4tT4GN5TIU9kLHHmzQHgb/2R7Zrbfesjp5WY63hrvZvvEIc1a+YdEGr9fIHwZOhp8N+9E+E7CJvT4h3z7xN8kRZ0WLBOWlxhPmqYwMRtj+9/cKyjxz3lIGMfyNEqqQkWrxG2pKcpQrKBeKGM4WZ9OUYVUN1gRKsVXuH07VAUktKt1zKOqiPc4lb1AA1TOwbDjCErzPE67i3ERLslbbgCEuhv64KMKSo26fpKkQHrXtBaa4pdvXN24TQPpKcCWGtAtJWAnuTu84cXzlOcxgzKdPtvUaZmzFUDGFCyBJBjo1ypQB99uUQp/1q9gTvIlDVoRBlQ5mjHSorJtbx5xFZuYH3kxdJB4dWB43LB/yLqEBS0zmQIhJbMyQ7h84ADhPFP+BMOMw5thEeGNrkzZkzxxmdRqzig0wqtahY/bglWILhjV++qOPxLxyLNCg1mvVBzLPbZ95qBGd12ptnNwQ/jN2wbMVByWSFunhwOxHw/DEWd8V63SnrFf7Ix7coXSAJsIWSCppToP36tabNC7rX0daoNh3YvSOh93jjpaiHOZFoDwZf8DN4VKn9lgtBAnbAGgKxVEghpi1EEYNwbK2s5gKDVktW8gNaHlZU3/yQGBPjeYMv6HIXzEXL2Ob9tVDwQ/PpnFO3zs6MXntNHBQpmg82BksKfWh/xu9z+RVhAaOdTsZkuBFORhRcdIxv/Ij14nM2adjE2rbaLNk3XynXVvPRBZr7MPms/9mFzeNSCtvJ5CqYuhJlazxcMzHcf7PyJqqjkWwXlBTfWPaZSZRZgVMLjBTcWlI+7AZUGjHsD3QWq2h04Aezf+meUKk0CMMgEiomw9UyN2Yl0JRZR2Ci2aHw7y6pgeeFCm5atkb3yzD9za0NfUhA7Ze6/wiciWteZ9k6JZBnwycKHJs2mx7+0xG/ZsgVs+AuSEE5QoP/mZeLmJ53i1UYotTcRE5a1pH1Xdp4TNPO0c398lttPixO0ny2MW+nOq3h274gSNPPpa29D7kB7n7OP02z6vq/3hn5CXy1fUGaXbMRt3rJDH8q3IMk/EZ7Ok4/pEjKK2owoVKlHUfzaBBOuIhTReGNAShwgJdOXE5HJDEmkdxU36Je9QdGajuND0ICpJzM2+tb5pNU7V341ODIXaV4wDbZhNqyqY+4qx8oVoHq9xzPOWo9jT8kxelt1UkDecm3izd2rR4gNDhxcX6JBw52Do99wMJSMATp13UpN0HmTDZo2SA6S1nVNDWc/g6sQA8ELhBy5svcGlVMvHEytKeiDakfMcRNejU0YHDv4/w1CxuLeBRZh0qs/3wXpgZlwvVLApQxbeOnAQYRyPnj1Nwu/1E1MJHw/4kzRRUx/J4kHGGgVFv1ETKQLmoJu4abGMTy5xeteOVc0HNb15H4GXhLuHeVj5IEpe1HxXuySnIhcsLaF6HS0VlQAFDPQnrB+sOY68jFK46UKACg01iBdpPafYvwg8khuTm/Cg0kFQvIu8XEk3gVkpM7FXRaMjKGqrd4lI7DTyAolEzMZY6clJ9Eigb2dOcODxcACXB/YWSI7cVTDBUOO8IZUFOTJmM/uANeZaP8/Lv6ZzZi7wlB9iCIoXeMqVjYIiVyLjSa9z+2ey3KJ1ALLeUuy1OEowQiSjrOSzLhPyZvegtwOa7+Djx66/t46NjncsiBlaaOg9Qe005Px1rve15Lp134zvvx76Zl7m9OmURnNs2trshcAaEzhW23YDumbHd1X/AwP0mqobBygRr18i60V0goFq3nUiOFCKPhUx2dVB4A3RXPnYKnQVgijFZSosCpLIHu+uWKjrI0B0gIZTNEUTGIy8i1+26YbAMxxEqdueJ68FyOiVmwQPz6zOlFkwVtYSslAthG5dkyohXOTlqkYMJGt9mwADtyGdp2R2rG1pTWr3amovcMwtKRvfMH0GvfxgRwg4BYzueRLHpune5IDHrubc+L29nG/HSNJeENivXTvTYxbv+N8H+hWoIfBZvkItH3bk220VNdwnLAdjVrH0bP1j+kxXV9xbHMUJ8IJKSNOrWEHEZcs+UGEwgUHWnW3iYYNpLVacbzXzeC20YPrRS/dhzuHneFeUaRTnOKvA8/123mUveI9Rm0psHrkgH5zd5vyQSV0+9H5NtoRwqPTpGqFurYR16t6DqYp486LVIr9j+Kjiiar0q40ZcGJPzlqsk8+rwPPRyfoHGJScLjNMpUUCDV/MTZibTKvOHAnTHByRYOlZGt8Jmcx7Z1hdsE+rlUKVbhAh21stjl83fVw7S/bmhYreOhVLyXEcOVjH4E11MBOkeTZhD1kD4RDsZQCyYdNG9+DLLuH46WKFIm2oLE6q9WsCo1JIcX4/gbK6MB1ekzFaFgaBlQdl2+1vMsoeiOwXLxCjm5m0su6IUhje38Hi/680yzoNiwd3mKB6KpwpDQYbJ9fMmJtGdCVan8GJsGuigNo5xw3SPzFJUIlU6FHbyemEvnTStJkcFaFU/ztilGyjZK/6aoJfOb85jtThb+0wJD5HEfMURJfLog3Dz4Rgjha/dBfd0Gc8yR9q9pSbVmXNVkhSpVlyHMbvdCROQnFNAbXrRTajHqfGaYp3PlquIjo+4Po7hfN0BiAZcTwjxFZ7L70olX93cLTmBCJehZsqPdRrv53HABDNR8dFSl8Xr/qT0EAfQrw/eIn8ewEw7Qt0PEqO5jFah7FNEzfnnvTAUO+/tvIFGWYYQnvq4JXZwMwHEnfxoAJzbBRZfyAGWimbeKA7r9kJMM5A+SZhGjMbCz4HPQNmsuGSdX4fnDelkjC5ZU7Eae3NeKitX7RcDRItfRb0am4OJ7p2yohEdLjNibKB4G5kS6pu+Y1ZmzGK7nsedYeb7WTxemRYAWof38mvgitItNXooxs4JkuzYOLYrmbLoh9+xVLWPXBA2MukTZuYHX4EYQDJOr7ssyZ2ngtjFHqH5uCb9wcln1qjDooRb234BsPspxPn3LCGOWbCS6o7+OErPF3roMSOYEwP/Ng7gGX45Owu84sVIHK+/JCT5hvZsPK2dgG+JtTlbpo1Qlv4/nKX2gvaiQA+gza7cydah8lZuNlgYXHt7WzrXUcu8DKtS2G37bEbdgxYiMmSUtZVpHqHp5pyVoeLFtpGhPGspZlQ5YRoIXeUndodqg2C4b6DN3IRiS4X975EDREggla5khRosf7pL1IXgUBTZqf/HanrKnsVuJfZSiMH3jG6wY4rQ5kF+8wbPkYhd87iSl6HsoTx/XH78oMoX/3PLvVnMne89ET57UlYE9q81LGM7DSl2esTpLYLKVYiYjZtaWrQRZMXlMZ1x31hXH81xw8ioUxdOVZE240IAITrxNB8/fud/RLkmSPkPIwjnuu/RyILT1dqbk+7jxpXO4XdJcnwg2pV2yu9eipLodwurvcwfAVCuAm9ORuparK/f0RuJgJnIBAyQ9FIS6WwoUj+ukGgj4nEcRGozPxM6dEEXVFkdjvvpKjz4EdWQAO8DlbEc/tICITZ4ELmefRZq5Vs9nc7ecsbl2oijSvzpCKXW6J7Yk+pK0Vn+qrcwVGO75xj6viaxvdEF9/3zQk6IbJUpfLGep425bqQg/NxEAOMI+8vjsIz+RTZMmu4tHxpDPhHDxb9cSgATJI31V41T7CLc5/KddwA6OnXvTmQmPfyqotjnOzfzjejvxb6d9dPzb88IXCvl+4NEUT8CtWmWqf+d7ho+PLNOChPrJn+4FZzWMzIiMz3zwht3QOhUbmtjv7j4bXcBTX6wNCN2tLcJ+uD449OipJvocH2CpGQju3Mjvx/nFz7B1e4nj9ZG0EQu+0czejECjVPo6KqB5X4vdHTmT3e4rXw33UzhH6BoiemY8wxGPHW3wYlZ1mRc4I66KAwEvb+x61j5svzLlPilrUFgHcFfB4vK2VvMn455iFudR36/NyNaRRlhJOgL7003RG03hm2sXqU7moi2Y2S8xZbzEvE2OV4ObKKTy95C2WERuk8ZUKRVIRIEySJtp4VkbqrLmWhVUAncg5sRp4RjxO4KSmywbnQVmbhiHYqRgNZ5vKSbH+PdKrOKyyhlyydcGAJrOm0OYJSby2B4jJWG+pqdAEY7P5G8wkhOmU9CcYFgRjS7Oyj7viyYmZ2gofjW8tW1x2hIi/yrm4FvEzTwynxTE9Vj6t2WxCOqM0UGJnVUJySlG0OfoHLJOEKxokiXZTdS4KcEFtVkQn4f4jVswLg5po8+YAJwG011Isk/U8MGxoCJOhDOR99UNe6M09lSzaW413JJo8niyIWlCQlPOUJaRz7YA87aP7Ld9i+qRA32ph8XlTnm+MpVh4ka9KB9dlAQJVmT5buzDlmeR5HExFpsUpsk6tq5K/9Nmq/NXYgShklAAyLg+rSewxYgls49Ih/4fsVlrkxSy7VMH8GJEhjbWMqgx7PWo2v5E6GqhNN2vAOFBGESj5oXCIcVa4ro9upEH/dq9327YNf8xnrxLADH1Vo/vGl/9jLMB8jG1P3luASfXpaxJte36fQD3AwzvaeSWDjbXd0vZYv9PXvh/yiUrwKPfY2HMcj4OUtbwRLz/+/KOoEvlvunv6xA+O3d7yitidFxgAcxcl9Q9ILA+zYI7ICbz/QBNVSaPE7TshAUW4tQykS1FAMz/w6EDtA6N5h7/kJ7kuka+j9FwOASXJYdlhDreyrIuJ03ZmAgphe02a+uaDDFDzQy5JSnLuE9dirJY5tZXzJza7mDqlbCP2rDYdfmNJy5RNGMhXMxuAW561C/fs29qjQGtbqY+8fP7qxTYICEEKLn2PC2O97jxi1HD06nwtWbrvK/kwnoy+o92HuH8av6SxK6rbHw4fClxeLDl6g+zMLyQR1Sv66FbVARdmj5pvLI47OYA5E0kFLAW08Xvozbj5F2PpTbhl3UpLtJEjTzFA1Ii2bDBq7y+HKrzuqHD5KyR9guB3f1FxnWLEnHiUodcs3rxbl994hfA0lsYiZM7W5lhg0Zyz80+/j04tx10znx54ZOYdr2vCzR9f/whZbkRkB/aXMrzBnKkRdmQX3bAzMlKnx4cZLYkQtmc/AtnvXzjhpoK/5RgsEsEUW3cY1wptwu1nJXsEU26y0ZZ04ARhVFHZJkEX6GoYEvdUZEn4BZKMMzWQuQtS46/gnoGMEKKIGH/1tlRuiiy6V7cUmzxUMkcVIH8b6+c7kNw0vHtGU0xc4qsQECivM00KS45ZpqTAXY6H+tgQwvWlHuIyEuFaARo5X4uAiYQae6z7KdAdfiBZQgY3Taj6Ju7SkGuipoyvdcoQTdGgIdBYErav+z588EoZ0CSGu2Hs9ZmCNVZncrCz9CmQvzhv9oUlZa+3mLza0RQ8ck/deOyhFaxsqAt7CGvKmNnpEEioLxmY0JZDZ3fcE8tIxen12nQXjs95k2U4C2NY5ky9lJ5g03vssMwYJ9JIVSlzEtwt0/5GomXSaUygk7vdOWv6XeJrcTRx9K8OijfBsL8Yfxo66IzCAaWmzh24UlaUHZEtDztwRIDyUHNb59hTWJQNcIBJRL6Fu4fxAO/ls6oJTKyTAUkC9UI/NpsESLOHOh8QJYRkOsSOq3sAeKVli8uJFWX7hWQGjAd4j7oRcLwltaSAyd07gGc87FzfHSHEVfCaxQXHRXTuxhoBKLmUhkbX2TeLIPXjND5xA62l+LjG0de/EaJwe520S0mP8TD1+uikg41kWBhSsgiobynFpXzuMaS6cvi+zBiznZhzxZ7QG9w9O3CdT/wjZwJZVkTozFyK3GwBEEV8+Y+AV9MaeJsl3BejLGomYoIORv2jc1Av2l+icngM9thguyho+xmApVrqMgqYd7Y4JArE6Y89Pg8jNkksBjZcaF3dqMMKsLPO35JNcUBUHA2TiCDdpms7bmq9ZtVadwid7nJrFDkSxR3UtRWxhMIspT8eDK7gt0nB4aIt/c9ldnI+T4fqU7YnuE0dFmnL/iPJkF04n9/C4g21xC0jkrb0/5bvpC4Con7YVQiSQsDFD09vv3DilZHCalUl11Y03w7UytmOirxyMT+ZUvbiMPJT3JAA6Wtf6fVsJISTSEj8U3etfljTUtXv78RBK2knyWDQz9Oh5VguOvB5W9SZqO5UfDDh1HNXxuwuSnGvMrjwNiYjrDe0mO4EPOum9aqFLHlP1ypjl9G6Hvhd1SPRigOf4w+ljRXqd0OLmeEKzHESNfsWjVvRgNpI62koP75GYTsa/Xvr06xUwHPolAZNUpdmXMe7HuV2dZO9zCFIN5ldMwju2cEHFho3eTWaEGhOHuvV8J36Mto+aX38se7ISwfzKvrz1x7JeY5HgetJwB0EojD9QxRqtJDj2C3jZHHEo7xbWvMe5tJu0dd8uCklsFVdqGfNNxAg/LJLTENwlo0PAXQyTL9C55eLTDIh4y0+ny/Qg8fWBCn8oi+EixzFNujaUcuVgS+nfCAUN/8P1/P2k9rF2jG4fcqyyWVFCDFYSglyNMQGR31DNoaVdixqQVzc/EOspuq6ajymwaEbS+O5zvW6rJDUJbzIZ/htp/MiAC59vrG8nN6IFcUCJQQcJtwfeghtuVtGuvXmcJpsyKh3fLXqg6x6XEIaeitwxvRujMzw9QMDNDnhsXWIKf780XsDDsNoak8RIBACrrnVM+aHIDl5bv6fvk6RS9wUygUirwiqSTXEGU6VmQLcFwdmXwQPmFd3tkjNM9mdnrlr2N46tNpG46zzYjjoXaAXCaF0ccY59SopKvOeaau2bCNCyIcM7Y0dGDiGw+PqAmglgeJS4sBRoeW6rWpNBR0/3mpeyvRvzRzgIdQ9ohM7GA73NpxuRuaSDBS/O4yANa6KaVakw9EWC/4Ox1xtHwOVGj1FAhyChiQAlBQgSR5ObSFd0ncHQAZJj3WGIzU3Wew6Dwk/ewoPO8cSnZhuSD9C82WAJ2nXIrBbk2t9KbPg3kGduxiFrv84xZDo5q/CqW7pN/fByrorC+83PjqfCOKxwbGSSCaq5cqdZsUihmIHtYtAtsz5G/C+ZmtFB4J82vYCaUKTNlrhRBbZAz2Ni6yTgaozV5ItZpcjiGwPmWhnND+nyxIy6koVqouM/Vyu4Uw2uQfZiHyawXqE07azU2lS0odOX/6q/FKqB1Q29E3xOn34Mx/uGaawssKR+xfz5krXG5bOkI/9lJrL9tezOX+nvGgvrO72LIfwne47EGtOCzDr1mL8gv7HN+5sJWYqKD1LggDswRQ5wKRIzsuA95TinHjPciCJqWTEINw9MwFYjBjyG4lv0gfJbfWJrzeovKx8O96AQUG7v546oYzJF9YvLysP2rJ8UleIw2KDYAnfteecgO3Ev3cyT1yiSd9E1p93bSTsCYH+42OwLVuScTYgbimJ22txJQA/3gXb+jWu5MGDK7sKHYUNsXBBXwnUla1d7wx7TorQFRlh96DvtoRi1AQNUGh796anuJKJZf5MB8N5nXD+krWhEgLchDLZfN/ndOfK1scOMSYw79N9/OQpa0njeMXxwDnOnXTdWIbjgSl4F9jAA7IncSm6ZEjvstrSKTm83O5XVdD++u9bjI47bQBd2fPuTS9WztXdRvcxhb8usn4L4ZI62Ra49dlNnakRdYytGuMnS3o9Fij818t+t4Zd7lbUaFdx+fym62ku2LKDn9GzpY9jFDPFZvrSgRCb4zFnzOkSHFETwGx0JqBzPzqI0vtpt2d4USdb4LMwcM+4rHlejkR1WZVBFZ/zgc/cUHJemuHKx5oIvZ+5WVJ7tvsEO1tQzqcF1dpD6SfQt8glmJGFXMjTXph7cm88mfJoesE/WUZkO8rsb+vkimZ2QG10Ut564AFERM3qVTvJrWsPoijYXrrUYV516OzFDgWure1Ae4FmylomiOcrpTx8e+yG7WXjPd2CnE8BQ0qNtryNSPXraMvPLBvfl5qvUONx7bOiAmdu3+eF82Zo7xt4zSxDrudpb83nuXkfFD70ip8Zabk+rxQ91BbPFqy1FKeN3o8P0x8qa9Je0qVJSYrVDE2xCS9hF7/8IkZw7n94huwPhkYNxBJpkEKjNFtomRXO+tXfZQlLzTKwanNqLsvN+Q01OAGuZgYUxzRWc3VYX+lTOsrecrK8KF5tcdScgrqoXqlcfTUxN4lb3hpbe1vdXncuL5KXwsvmDeub+l8Wog53+bbDYc6fOKwZjg/XBmO4jGJBkoAYF483RmuaCsdO9dPAjGJKLBtrnbvmY/PVWV8mIlxkFTmW/cjCwsoiK2kIH9Kwz4PWcV7LvMX2axHjssQOJDuZxGK7MxJxRArsR2eOxp+cTiX3K9Ojb49GR/0kSHFBsUtKwKSiTQkK96bb3U6yExwgBaNbuRbCge4cBN2ecSG2NKPdt2EMFlM64AQJ9yTz6PdgIV/NYa/9wsSTTUidfV9tEvxzrg28BxAbFG6grNfwmbtvXm/2RYwl97N478u93l5xH6IMSReNj81Ewz+EuPWDbq8x8eSZVNCN4/23ZM+Ksl2bxko4DVFBh6kTB9wHRdbq7nm7zl8toaOXm1IaYRA4hytuUaR5zW2OFtsZ3GUxvE/W0i4KD4vGoeuek+ZFS//WVIU9e4A6XkXWeBtvdVffgGIet1rv0LnNA3iCuiM00FgeWWiCm+INCRZZf19b/2H7d/+8+/rk/xWL4dEMo7E6D85omBWX+6xj7ar73c90F6pnjZhnyyaUlACW5ynZtipRZAYFiUc7dkQpKXOU8utOpKiKrhr9h7vnxzd/boqg5lAnKbnW5/QwvXRSdrX/h/gX/37hflDxycmLOR1JibKyOomDmrduGnHEnQZlmmQh5wqGqM+dQcmUyQ+ai9+66XBZWTeldqu0w9CovY1UJHKtd9haT9AX1tqwE44wS+D6yvFJQMKurwBHpMDA9rGvkp7ORvpMY1gxcGeiviofppYX+pXshbVXjSLcvG5/H6dEy8SkGddGmz5PWIQLreax8Yb0sMj88s+QrMuYWP96M3GO/El+PT77Pt7g7bvuOEqT0wRZUt/93Zkn5Q3RRsXXAvckTmM/DQpz3+kaYYoOyq+nDoA9mFBVSdr7h6u/QPE2cts/DnrrgXw8vi2pa1DUE4pJFq3kSKr7dYo3bIbcPbsCH+s6Gd5ta73VOJxYeXfIt+v/vHsJ3HCVq+xzrf6Q+oy0kVDsz9Y85J2JDDprLO+bZ1C6tmgRYsTNqBH+L5RcEVzHBYyIToNnp8QvbgpwcE3YIdlLIHF6F5dm8MxrPMrxPrWEss/HfnT/FzTH8ulXvr30VLewOi72qaHNDeCk/gfS0XjaYXk4SNq/wr/lEV3Dg4tnYR8H15UsI8Wv7EZoO+VlRa+EpqhJijUH4MGbFLUtD1LszDuY7nCtwq4SLSCs817vkbBPa/ru9RYdOfw0ENf+qpZ0pV9X2F/aN7Why/zgqHuCeXvLyfsHEq/yb+HD6mEXcAmFSyDmmpkhW7MjHN1ygtylhhdIh0G9ACpF5q4e5XiflcthsCS8DSRiYo4r3uGKKXscw7YLwpLhy9sdzCYysih7szarPDGYdhxv9mwQb/WbO5/ir7uCMuLnXEuDMkKEwLJblOGaW7817mXoo7MChJzb2CRwcHSmz/QvH99EnBDFMoZDXZlJSZlLS/XNa+rzl3eenLiV7En2cYhfv/5mAE3AfNXzvE/M0z5AmD2NL4UlRrI43f7+0Isha7WEKRK6JxYrtpWl1Nc9EalRd6uch7hbkw8ddTCVuUg0qkFOjA2t55UIXd+MMjK9ElqQWlfFt+qFmH6IxU0nvvBEohE18+Rsh8mGpb52lCJCTFTahVrqZKh+C8y5erm8v1T1nNektLzyjo1G7LkbZu0bg8aTLNjIvS4B4bAqWRWxck+UKLqFN6Yjma+1wZqPMKxtScFIcxKj/UFRcruLUBCJ7WTkvglofvoOUISKLLb3jPcED1zwmBv6l0kh5NrzKA31biyBh/vjh4Cn6I+2blanShBUCirZvGmJ9iv+g8kNTn7hu6PSrstQhWcfuDPyLSnofHN2MFxHRuva3Vfd3yx2eaBEsZw5jTicVvU5n92UK3aewkwuKJWDSGBMGWL+kDV1Oy0z1GnULNWbK95rHpq951304HPmLGpOvKuqKU47XZbYWU5pM9IfmqV6wu2YAOcuCpyIjY8WWRD04SuLAAi3XfD7BHX7hqzdpQ7ZTrXebQ1v2DSF1azkHEt4WwTXK7DH6nufSJKTJsnwid0+X0+P71TpSPpJD5uBSw+nVo41oCYBsXxvg0nABDk7JoVi9qScApNKqhSKpQvp6UODZIesrKEcvaFjvChnPzGBrMOyXnd7NYRi//9piFFJhsG7k3NoGFgUsIN5sjH72OktCqt+Hk3TIfNeP3ksZIsxkKhgJTV6vBMXVB1WZjRFVpsBvR4PQTACDoKsOdMz3ZwINqPJHokB+Jde0iFZ/DnBOS6yAwSFhEVExcQlJOXEWz7wOVizNDbagvufM5z5bLd5+3dy7VNPv9nhYxddccKpZ19w6fVu7w7u7B7c8wcefuzJZ55/6V3uRYlgLBEowAGkY8RC3i+muiudoTDEZAElIKFCQsclosuAMUdc8IgdMCQ8KjYhOTc+VtgcxihVJqhR/2uqRha465FNe6RMarsKM3llTX3661XurlNPvPLGg6i0orqusScf/qrp6BZWTOqS0mbInK3N9jupnZreLBwrqkhIzS4orddeB529/n++gqq2gak99zzwzAc+Lyguq6ypb+rFV6WStUWkCA+UnjFLeW3X6CylYWaLaEFJVVJ6blHdBo076qJH7YIj41OzC8u79VmluqayqKmWMM30M826gu3uaM31Nt5kcO7EsvGTZ85fe/l2N93Jrnazw9DRE6fPXbzTHkvos9moAA1Cw9AYVI0moVrUgJpRm4tst9PDXecJbrDLMzzPHlOmvdabvdP7fMS9PuVzvmzQuFnLNu079cUfBoh/4mN8GQRvv3czFCF/dtYAvNTZ+KU/Qr3C7Q3oZ3srGciHfJo+z2cocNjhBo0gWMQJiiwhCftEQDBePBRcCBcYu+KLi+eKkLQEi2kKG89/ZFBq8ZIBJmZZKoxWr9U0i3TY5IBecw9JXZFTUoml9jri4OIlSJQkGZBCI5VWmnQ6eoMYZDDKZDKYWRaLbFY5bHLlyVegUJFiJUqVKWc3RIVKDlWchqpWgzDMcCOMNAqpVp3RxhhrnPEmOEfsy7cjEBtlXEg/fpWlnYy9vG7Dpi3bdlRU1dQ1MFgcXpNAJAGZQqXRGUwWm8Pl8bUEQpFYWyLV0ZXJFXr6Bkq7hvaMjE1M7TtwmKM2FH0eAAAAAAAAAAAAAAAAAAAAAAAAYEwulFmOdfXrxC5/3XoisFNYVUALggUabLIAj3CwYTkRMYkgUsFChAoTLkKkKNFifrOXrxMIDgj+cjogaHm2Yv1DF/yGIPQC37l2Gb6FbA/o/6f6KWCAWC6Nx4V2lJqKo7y36TVEovhNFrjJ0McjBII9xVLJJqE0nlvfdxh5nyXqqlSiFH7cExRLcoU0Ko2orbQaywZbsG21jdxO+xzmdRzfKaf2eoF5CtUze8xoieUNKnTOeXaEG4tJfnzHvv3o/pcSRdJQY0DckFt/lZx2yEPE3Dtb0OtmwQJ67aCPLgKPGzwM5GpAM0hv/ftgiesacxqFARZ2MT6ICY72Ej8GcFcc/dAgIw8SqFEmMBE3+o6aDdLPK48VPNrR6mR1/n20oyrWvZkswrkkqqVG2iGqaXetPOqGVKwXarT6XvJDqSwDstvSGslEhEWhpOghS83XEmkrMdoij4tKCx/bi8ElTYpOHIWuxGrU4672AjVCMruzxbJ5DulUKkSOQnuWTvVMiZ5NTmawuDo/NoL+A3KAPG1LPQw/uQa1MobfdmUJMwbfO47OALsiKrRXsukKZ6u7lVzSrjwKT3ZFsb3dlS/Eh46CSiHYFQMS7yoSlWlXsbKclUFqzlpK3NZoMFYLlVLTL8km9UE0Z+wotClCTzZzkzYRloxdJ1xadUQZ6QkuY9VU10KtrXh8i1TZQi++6EVc+vQiNc1kCZr+iZaOwizliHIyhjQoQif00tN9pRuENG06OrVTnEMM0vnem4q4mJKo2bNLG7M0bWKWGme8Ybq2EM0K4xo5RKlqKnYTGm+iaAulxUVr4jS6p9ymcUa1roI5cpOoaCtUqUk15w5dxa2PfVu5/B0AAA==) format("woff2"); font-display: block; }
+:root {
+  --bg: #eef0f2; --surface: #ffffff; --key: #ffffff; --key-side: #c9ced4; --fg: #1d2226; --muted: #66707a; --line: #d3d8dd;
+  --accent: #1f6f5c; --accent-soft: #e2f0eb; --hot: #1f6f5c; --hot-fg: #ffffff;
+  --sans: "Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Arial, sans-serif;
+  --sp: "nasin nanpa", var(--sans);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121517; --surface: #1a1f22; --key: #3a4045; --key-side: #262b2f; --fg: #e9edf0; --muted: #98a3ac; --line: #2c3338;
+  --accent: #5fc4a6; --accent-soft: #1d3530; --hot: #5fc4a6; --hot-fg: #0f1a17; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121517; --surface: #1a1f22; --key: #3a4045; --key-side: #262b2f; --fg: #e9edf0; --muted: #98a3ac; --line: #2c3338;
+  --accent: #5fc4a6; --accent-soft: #1d3530; --hot: #5fc4a6; --hot-fg: #0f1a17; color-scheme: dark }
+html, body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
+body { font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 480px; margin: 0 auto; padding-block: 14px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 12px; }
+h1 { font-size: 1.15rem; margin: 0; }
+/* the intro starts folded so the keyboard fits on a phone screen without scrolling */
+.top { display: flex; align-items: baseline; gap: 14px; }
+.top h1 { margin-right: auto; }
+.link { font: inherit; font-size: 0.8rem; color: var(--accent); background: none; border: 0; padding: 2px 0; cursor: pointer; white-space: nowrap; }
+#info::after { content: " ▸"; }
+#info[aria-expanded="true"]::after { content: " ▾"; }
+.lede { display: grid; gap: 4px; color: var(--muted); font-size: 0.82rem; }
+.lede[hidden] { display: none; }
+.lede p { margin: 0; }
+.guide-pic { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #eef0f2; overflow: auto; -webkit-overflow-scrolling: touch; }
+.guide-pic img { display: block; width: 100%; height: auto; }
+.guide-pic.big { max-height: 80vh; }
+.guide-pic.big img { width: 860px; max-width: none; }
+.seg .sp { font-family: var(--sp); font-size: 1rem; line-height: 1; }
+.out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+.sp-line { font-family: var(--sp); font-size: 1.7rem; line-height: 1.3; min-height: 2.2rem; overflow-wrap: anywhere; }
+.caret { display: inline-block; width: 0; height: 1em; margin: 0 -1px; border-left: 2px solid var(--accent); vertical-align: -0.1em; }
+textarea { font: inherit; font-family: var(--sans), "nasin nanpa"; font-size: 1rem; width: 100%; box-sizing: border-box; min-height: 3.2rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); color: var(--fg); }
+.sp-out textarea { font-family: var(--sp); font-size: 1.3rem; line-height: 1.5rem; }   /* as high as the Latin text, so the keyboard does not move */
+.row-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; cursor: pointer; }
+.btn { font-size: 0.85rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--accent); color: var(--hot-fg); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font-size: 0.8rem; padding: 5px 7px; border: 0; background: transparent; color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--hot-fg); }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.status { font-size: 0.78rem; color: var(--muted); min-height: 1.2em; }
+.status:empty { display: none; }
+
+.kb { background: var(--key-side); border-radius: 12px; padding: 5px; display: grid; grid-template-columns: 0.7fr repeat(3, minmax(0,1fr)) 0.7fr; gap: 5px;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.key { position: relative; background: var(--key); border: 0; border-radius: 8px; color: var(--fg); aspect-ratio: 0.82 / 1; min-width: 0;
+  box-shadow: 0 1px 0 rgba(0,0,0,.18); padding: 0; touch-action: none; overflow: visible; }
+.key.empty { opacity: .35; }
+.key .c { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
+.key .d { position: absolute; font-size: 0.56rem; color: var(--muted); white-space: nowrap; line-height: 1; }
+.key .d.pl { left: 4px; top: 50%; transform: translateY(-50%); }
+.key .d.pu { top: 4px; left: 50%; transform: translateX(-50%); }
+.key .d.pr { right: 4px; top: 50%; transform: translateY(-50%); }
+.key .d.q5 { left: 4px; top: 5px; } .key .d.q6 { right: 4px; top: 5px; }
+.key .d.q7 { left: 4px; bottom: 5px; } .key .d.q8 { right: 4px; bottom: 5px; }
+.key .d.lat { font-family: var(--sans) !important; font-size: 0.5rem !important; }
+.key .c.lat { font-family: var(--sans) !important; font-size: 0.85rem !important; font-weight: 700 !important; }
+.key.big { grid-row: span 2; }
+.key.big .lk { font-size: 2.3rem; }
+.sp-mode .key.sym .c { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; }
+.sp-mode .key.sym .d { font-family: var(--sans); font-size: 0.8rem; }
+.key .d.pd { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.key .g { position: absolute; left: 4px; bottom: 3px; font-size: 0.5rem; color: var(--accent); display: none; }
+.sp-mode .key .c { font-family: var(--sp); font-weight: 400; font-size: 1.6rem; }
+.sp-mode .key .d { font-family: var(--sp); font-size: 0.85rem; }
+
+.key.side { background: var(--key-side); filter: brightness(1.08); font-size: 0.85rem; font-weight: 600; aspect-ratio: auto; }
+.key.side.on { background: var(--accent); color: var(--hot-fg); filter: none; }
+.key.side.on small { color: var(--hot-fg); }
+.key.side .lk { display: block; font-family: var(--sp); font-weight: 400; font-size: 1.7rem; line-height: 1.1; }
+.key.side .lw { display: block; font-size: 0.85rem; }
+.key.side.punc .c { font-size: 1.2rem; }
+.key .globe { width: 1.35rem; height: 1.35rem; display: block; margin: 0 auto; }
+.key.side.punc .d { font-size: 0.85rem; font-family: var(--sans); }
+.key.side.punc .d.pu .s2 { font-size: 0.95rem; }
+.key.side.punc.abc .c { font-size: 0.95rem; }
+.key.side.punc.abc .d { font-size: 0.6rem; }
+.key.side.on .d { color: var(--hot-fg); }
+.key.side.punc.glyphs .c, .key.side.punc.glyphs .d { font-family: var(--sp); }
+.key.side small { display: block; font-size: 0.6rem; color: var(--muted); font-weight: 400; }
+.key.pressed { background: var(--accent-soft); }
+.pop { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--hot); color: var(--hot-fg);
+  border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 1rem; white-space: nowrap; pointer-events: none; z-index: 5; display: grid; justify-items: center; gap: 2px; }
+.pop .pg { font-family: var(--sp); font-weight: 400; font-size: 1.8rem; line-height: 1; }
+/* flick guide: while a word or letter key is held, its five slots form a cross around it */
+.key.pressed { z-index: 4; }
+.guide { position: absolute; left: -100%; top: -100%; width: 300%; height: 300%; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 3px; pointer-events: none; z-index: 5; }
+.guide .gc { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 0; background: var(--surface); color: var(--fg);
+  border: 1px solid var(--accent); border-radius: 8px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; overflow: hidden; }
+.guide .gc.cur { background: var(--hot); color: var(--hot-fg); border-color: var(--hot); }
+.guide .gc .pg { font-family: var(--sp); font-weight: 400; font-size: 1.45rem; line-height: 1; }
+.key.side.on.soft { background: var(--accent-soft); color: var(--accent); }
+.btn.icon { padding: 4px 8px; line-height: 0; }
+.btn.icon svg { width: 1.2rem; height: 1.2rem; }
+#snd[aria-pressed="true"] .off, #snd[aria-pressed="false"] .on { display: none; }
+/* one line on every layer, so switching layers never moves the keyboard */
+.layer-tag { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer-tag b { color: var(--accent); }
+
+.legend { box-sizing: border-box; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.legend h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; padding: 10px 12px 6px; font-weight: 600; }
+.lg-row { display: grid; grid-template-columns: 6.5rem minmax(0,1fr); gap: 8px; padding: 6px 12px; border-top: 1px solid var(--line); font-size: 0.82rem; }
+.lg-row .gn { font-weight: 600; }
+.lg-row .ws { color: var(--muted); overflow-wrap: anywhere; }
+.lg-row .ws b { color: var(--fg); }
+.lg-row .dn { color: var(--accent); font-size: 0.72rem; margin-right: 3px; }
+.notes { color: var(--muted); font-size: 0.78rem; display: grid; gap: 4px; }
+.notes a { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .key { transition: background .08s; } }
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <h1>ilo Puliku jaki</h1>
+    <button class="link" id="info" aria-expanded="false" aria-controls="lede" data-t="info"></button>
+    <button class="link" id="lang"></button>
+  </header>
+  <div class="lede" id="lede" hidden data-t="lede"></div>
+
+  <section class="out" aria-label="Output">
+    <div class="sp-line" id="spline" aria-label="sitelen pona preview"></div>
+    <textarea id="txt" aria-label="Latin text output" spellcheck="false" autocapitalize="off" autocomplete="off">mi wile toki pona. </textarea>
+    <div class="row-btn">
+      <button class="btn primary" id="copy" data-t="copy"></button>
+      <button class="btn" id="clear" data-t="clear"></button>
+      <button class="btn icon" id="snd" aria-pressed="true" aria-label="Key sound" title="Key sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+      <div class="seg" role="group" aria-label="Key labels">
+        <button id="lab-sp" aria-pressed="true" aria-label="sitelen pona"></button>
+        <button id="lab-lat" aria-pressed="false" aria-label="sitelen Lasina">abc</button>
+      </div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <div class="layer-tag" id="layername"></div>
+  <div class="kb" id="kb" aria-label="Keyboard"></div>
+
+  <section class="legend" id="legend"></section>
+
+  <section class="notes" data-t="notes"></section>
+</div>
+
+<script>
+const LAYOUT = [[{"g": "Pronouns", "w": ["ni", "ona", "sina", "jan", "mi", "mama", "kulupu", "olin", "lawa"]}, {"g": "Grammar", "w": ["li", "la", "o", "e", "pi", "kon", "kiwen", "ko", "linja"]}, {"g": "Prepositions", "w": ["lon", "tan", "sama", "tawa", "kepeken", "sewi", "poka", "anpa", "insa"]}, {"g": "Negation & logic", "w": ["ala", "anu", "seme", "taso", "en", "sin", "moli", "sijelo", "noka"]}, {"g": "Language", "w": ["toki", "nimi", "sitelen", "lipu", "musi", "kalama", "kute", "pu", "uta"]}, {"g": "Mind & will", "w": ["wile", "ken", "kama", "sona", "pilin", "open", "pini", "awen", "alasa"]}, {"g": "Actions", "w": ["pana", "pali", "jo", "lukin", "ante", "utala", "pakala", "unpa", "weka"]}, {"g": "Qualities", "w": ["pona", "lili", "wawa", "suli", "ike", "suwi", "nasa", "jaki", "monsuta"]}, {"g": "Numbers", "w": ["mute", "wan", "tu", "ale", "nanpa", "luka", "mani", "esun", "kipisi"]}, {"g": "Time & place", "w": ["tenpo", "ma", "tomo", "nasin", "telo", "suno", "mun", "sike", "pimeja"]}, {"g": "Things & life", "w": ["lape", "ilo", "moku", "ijo", "seli", "kili", "pan", "len", "poki"]}, {"g": "Interjections", "w": ["a", "n", "mu", "kin", "kasi", "soweli", "waso", "pipi", "kala"]}], [{"g": "Colors", "w": ["kule", "loje", "jelo", "laso", "walo", "unu", "kapesi", "", ""]}, {"g": "People", "w": ["tonsi", "meli", "kamalawala", "mije", "", "", "", "melome", "mijomi"]}, {"g": "Animals & food", "w": ["kijetesantakalu", "", "", "soko", "akesi", "nja", "jami", "namako", ""]}, {"g": "Position", "w": ["meso", "monsi", "", "sinpin", "jasima", "soto", "teje", "", ""]}, {"g": "Surfaces & shapes", "w": ["selo", "leko", "nena", "supa", "lupa", "palisa", "kiki", "puwa", "taki"]}, {"g": "Books & language", "w": ["ku", "su", "epiku", "nimisin", "kokosila", "te", "to", "wuwojiti", "owe"]}, {"g": "Old & new ideas", "w": ["majuna", "lanpan", "", "pake", "powe", "usawi", "apeja", "wekama", "isipin"]}, {"g": "Interjections", "w": ["oke", "", "wa", "", "san", "omekapo", "kulijo", "", ""]}, {"g": "Things & senses", "w": ["linluwi", "misikeke", "oko", "pika", "lete", "", "", "", ""]}, {"g": "Digits", "w": ["5", "4", "2", "6", "8", "1", "3", "7", "9"], "sym": 1}, {"g": "Zero & signs", "w": ["0", "-", "+", "/", "=", "«", "»", "“", "”"], "sym": 1}, {"g": "Brackets", "w": ["?", "(", "!", ")", "", "[", "]", "{", "}"], "sym": 1}]];
+const UCSUR = {"pake": "U+F19A0", "apeja": "U+F19A1", "majuna": "U+F19A2", "powe": "U+F19A3", "linluwi": "U+F19A4", "kiki": "U+F19A5", "su": "U+F19A6", "te": "U+F19B4", "to": "U+F19B5", "wa": "U+F19B8", "li": "U+F1927", "mi": "U+F1934", "e": "U+F1909", "a": "U+F1900", "pona": "U+F1954", "toki": "U+F196C", "ni": "U+F1941", "la": "U+F1921", "lon": "U+F192C", "ala": "U+F1902", "sina": "U+F195E", "jan": "U+F1911", "o": "U+F1944", "tawa": "U+F1969", "pi": "U+F194D", "sona": "U+F1961", "ona": "U+F1946", "mute": "U+F193C", "kama": "U+F1916", "tenpo": "U+F196B", "ken": "U+F1918", "seme": "U+F1959", "wile": "U+F1977", "taso": "U+F1968", "nimi": "U+F1942", "tan": "U+F1967", "pilin": "U+F194E", "ma": "U+F1930", "ale": "U+F1904", "musi": "U+F193B", "ike": "U+F190D", "lili": "U+F1928", "pali": "U+F1949", "sitelen": "U+F1960", "kepeken": "U+F1919", "ilo": "U+F190E", "tomo": "U+F196D", "lukin": "U+F192E", "moku": "U+F1936", "ante": "U+F1906", "ijo": "U+F190C", "suli": "U+F1963", "mu": "U+F1939", "sama": "U+F1956", "tu": "U+F196E", "nasin": "U+F193F", "anu": "U+F1907", "pana": "U+F194C", "soweli": "U+F1962", "jo": "U+F1913", "wan": "U+F1973", "wawa": "U+F1975", "kin": "U+F1979", "lape": "U+F1922", "n": "U+F1986", "sin": "U+F195D", "lipu": "U+F192A", "telo": "U+F196A", "nasa": "U+F193E", "pini": "U+F1950", "nanpa": "U+F193D", "lawa": "U+F1924", "kalama": "U+F1915", "kulupu": "U+F191F", "luka": "U+F192D", "pakala": "U+F1948", "suno": "U+F1964", "en": "U+F190A", "weka": "U+F1976", "awen": "U+F1908", "sewi": "U+F195A", "suwi": "U+F1966", "kon": "U+F191D", "sike": "U+F195C", "poka": "U+F1952", "olin": "U+F1945", "kasi": "U+F1917", "mama": "U+F1931", "moli": "U+F1937", "waso": "U+F1974", "kute": "U+F1920", "insa": "U+F190F", "utala": "U+F1971", "kili": "U+F191A", "poki": "U+F1953", "len": "U+F1925", "seli": "U+F1957", "kala": "U+F1914", "open": "U+F1947", "kiwen": "U+F191B", "pu": "U+F1955", "linja": "U+F1929", "pimeja": "U+F194F", "alasa": "U+F1903", "mani": "U+F1932", "mun": "U+F193A", "ko": "U+F191C", "pipi": "U+F1951", "uta": "U+F1970", "sijelo": "U+F195B", "kule": "U+F191E", "pan": "U+F194B", "unpa": "U+F196F", "meli": "U+F1933", "jaki": "U+F1910", "anpa": "U+F1905", "kijetesantakalu": "U+F1980", "esun": "U+F190B", "akesi": "U+F1901", "loje": "U+F192B", "monsuta": "U+F197D", "palisa": "U+F194A", "supa": "U+F1965", "lete": "U+F1926", "mije": "U+F1935", "noka": "U+F1943", "laso": "U+F1923", "tonsi": "U+F197E", "walo": "U+F1972", "nena": "U+F1940", "jelo": "U+F1912", "sinpin": "U+F195F", "ku": "U+F1988", "lupa": "U+F192F", "selo": "U+F1958", "leko": "U+F197C", "namako": "U+F1978", "kipisi": "U+F197B", "monsi": "U+F1938", "soko": "U+F1981", "misikeke": "U+F1987", "lanpan": "U+F1985", "epiku": "U+F1983", "oko": "U+F197A", "meso": "U+F1982", "jasima": "U+F197F", "kokosila": "U+F1984"};
+// sronhatie (Thumb-Key's English layout) with 4-way flicks: the 9 most common letters are taps,
+// the others are flicks toward the middle key, and h keeps the letters around it
+const ABC = [
+  {g:"", w:["s","","","w","j"]}, {g:"", w:["r","","","","g"]}, {g:"", w:["o","u","","","b"]},
+  {g:"", w:["n","","","m",""]}, {g:"", w:["h","k","q","p","x"]}, {g:"", w:["a","l","","",""]},
+  {g:"", w:["t","","v","c",""]}, {g:"", w:["i","","f","z",""]}, {g:"", w:["e","d","y","",""]},
+  {g:"", w:["a/A","-","~","*","%"]}, {g:"", w:["'","\"","(",")",""]}, {g:"", w:["@","#","/","&","_"]},
+];
+// ABC DEF ..., as on the Japanese kana keyboard; its last key has the Latin punctuation
+const ABCJ = [
+  {g:"", w:["@","#","/","&","_"]}, {g:"", w:["a","b","c","",""]}, {g:"", w:["d","e","f","",""]},
+  {g:"", w:["g","h","i","",""]}, {g:"", w:["j","k","l","",""]}, {g:"", w:["m","n","o","",""]},
+  {g:"", w:["p","q","r","s",""]}, {g:"", w:["t","u","v","",""]}, {g:"", w:["w","x","y","z",""]},
+  {g:"", w:["a/A","-","~","*","%"]}, {g:"", w:["'","\"","(",")",""]}, {g:"", w:[".",",","?","!",""]},
+];
+let abcj = false;                // false: sronhatie, true: ABC DEF ...
+try { abcj = localStorage.getItem("abc") === "abcj"; } catch (e) {}
+const SHIFT = "a/A";
+const PUNCT = [".", ",", "?", "", "!"];  // [tap, ←, ↑, →, ↓]; → is left empty at the screen edge, the colon is on the space key
+let mode = 0, labelSp = true;   // mode 0,1,2 = word layers, 3 = ABC
+// Output: false = Latin letters, true = sitelen pona characters (UCSUR), as in the Keyman version
+let spOut = false;
+try { spOut = localStorage.getItem("out") === "sp"; } catch (e) {}
+const cp = c => String.fromCodePoint(c);
+const DOT = cp(0xF199C), COLON = cp(0xF199D), WIDE = "\u3000", CART = [cp(0xF1990), cp(0xF1991)];
+const SP_PUNCT = [DOT, "「", "」", "", COLON];
+// sitelen pona: the empty bottom row of layer 3 types the control characters; the glyph between ( ) or { } is drawn long
+const CTRL = {"(": cp(0xF1997), ")": cp(0xF1998), "{": cp(0xF199A), "}": cp(0xF199B), "[": CART[0], "]": CART[1]};
+const CTRL_ROW = [{g:"Long glyph →", w:["(","","?",")",""]}, {g:"Long glyph ←", w:["{","","!","}",""]}, {g:"Cartouche", w:["[","","","]",""]}];
+let layerLock = false;           // false: layer 2 or 3 goes back to layer 1 after one word
+let sound = true, actx = null;
+const $ = id => document.getElementById(id);
+// Page text: toki pona first, English on request (the Language link at the top)
+const LINKS = {
+  linku: `<a href="https://github.com/lipu-linku/sona" target="_blank" rel="noopener">lipu Linku</a>`,
+  wiki: `<a href="https://sona.pona.la/wiki/Word_frequency" target="_blank" rel="noopener">sona pona wiki</a>`,
+  font: `<a href="https://github.com/ETBCOR/nasin-nanpa" target="_blank" rel="noopener">nasin nanpa</a>`,
+  keyman: `<a href="https://keyman.com" target="_blank" rel="noopener">Keyman</a>`,
+  git: `<a href="https://github.com/shakessalmon/nasin-Luka-Pona" target="_blank" rel="noopener">GitHub</a>`,
+};
+// "How it works": the picture from the README; a tap makes it larger, to be scrolled sideways
+const GUIDE = hint => `<p>${hint}</p><button class="guide-pic" type="button" aria-label="${hint}"><img src="../docs/guide-en.png" loading="lazy" width="1200" height="1860"
+  alt="How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters (flick up for sitelen pona), page 2 and page 3 (for one word; flick up to stay), next keyboard. Right column: delete, space (flick left for a colon, down to delete a word), punctuation, new line. Below: the words on pages 1, 2 and 3, and the two layouts of the ABC page."></button>`;
+const T = {
+  tp: {
+    other: "English",
+    info: "nasin kepeken",
+    lede: `<p>nena wan li jo e nimi 9: o luka, anu o tawa e luka lon poka 8 (← ↑ → ↓ ↖ ↗ ↙ ↘). o awen luka la, nimi ale pi nena ni li kama lukin.</p><p>lipu li tu taso. nena suli «soweli» li open e lipu nanpa tu tawa nimi wan. o tawa e luka lon ona la, lipu li awen.</p>`,
+    copy: "pali sama", clear: "weka",
+    copied: "pali sama li pini.",
+    selected: "sitelen li jo e kule. o luka e ona lon tenpo suli, o pali sama.",
+    globe: "lon ilo, nena ni li pana e ilo sitelen ante.",
+    names: ["lipu nanpa wan · nimi pi kepeken mute", "lipu nanpa tu · nimi ante, nimi sin", "", "ABC · sitelen Lasina"],
+    oneWord: " · nimi wan taso", staysOpen: " · awen", spOut: " · sitelen pona",
+    tap: "insa", letter: "sitelen wan", word: "nimi wan", keep: "o awen",
+    groups: {"Animals & food": "soweli, moku", "Surfaces & shapes": "selo, leko", "Books & language": "lipu, toki", "Old & new ideas": "sin, majuna", "Things & senses": "ijo, oko", "Digits": "nanpa", "Zero & signs": "nanpa ala", "Brackets": "poki sitelen", 
+      "Pronouns": "jan", "Grammar": "nasin toki", "Prepositions": "nimi poka", "Negation & logic": "ala, anu",
+      "Language": "toki", "Mind & will": "lawa, wile", "Actions": "pali", "Qualities": "pona, ike",
+      "Numbers": "nanpa", "Time & place": "tenpo, ma", "Things & life": "ijo, moku", "Interjections": "nimi pilin",
+      "Animals": "soweli", "Plants & food": "kasi, moku", "Sky & light": "sewi, suno", "Matter": "telo, kiwen",
+      "Colors": "kule", "Body": "sijelo", "People": "kulupu jan", "Feelings": "pilin",
+      "Surfaces & holes": "selo, lupa", "Senses": "kute, oko", "Life & death": "lon, moli", "Heat": "seli, lete",
+      "Position": "lon", "Box, open & close": "poki, open, pini", "Conflict": "utala", "Objects": "ijo",
+      "Shapes": "sike, leko", "Trade": "esun", "New & extra": "sin", "About toki pona": "toki pona", "Middle & mirror": "meso, jasima",
+      "Long glyph →": "sitelen suli →", "Long glyph ←": "sitelen suli ←", "Cartouche": "poki nimi",
+    },
+    abcHow: "nasin",
+    abc: "o sitelen e nimi jan kepeken sitelen Lasina. lupa li kama ala. nasin sitelen ni li tan ilo Thumb-Key (sronhatie): sitelen 9 pi kepeken mute li lon insa nena. sitelen nanpa wan pi nimi li kama suli, tan ni: nimi jan li open kepeken sitelen suli. nena a/A li ante e suli pi sitelen pini. o tawa e luka lon nena «toki» la, nasin sitelen li ante: ABC DEF li sama ilo nena Nijon.",
+    notes: `<div>ni li ilo jaki: ona li ken ante. lipu nanpa wan li jo e nimi 108, lipu nanpa tu li jo e nimi 61. nimi sin 32 li lon.</div><div>sina awen e nena ␣ li tawa e luka la, ma pali li tawa.</div>
+      <div>nimi en nanpa sitelen li tan ${LINKS.linku} (CC BY-SA 4.0) · nanpa pi kepeken nimi li tan ${LINKS.wiki} (ilo Muni) · sitelen ${LINKS.font} li tan jan Itan (MIT License).</div>
+      <div>ilo nena ni li lon ilo ${LINKS.keyman} kin: ${LINKS.git}</div>
+      <div>jan Sake en ilo Claude li pali e ilo ni.</div>`,
+  },
+  en: {
+    other: "toki pona",
+    info: "How it works",
+    lede: `<p>Each key has nine words: tap it, or flick it in one of eight directions (← ↑ → ↓ ↖ ↗ ↙ ↘). Hold a key to see all its words.</p><p>There are only two pages. The big key with soweli opens page 2 for one word; flick it to keep the page open.</p>`,
+    copy: "Copy", clear: "Clear",
+    copied: "Copied",
+    selected: "Text selected. Long-press to copy it.",
+    globe: "In the app, this key switches to your next keyboard.",
+    names: ["Page 1 · Common words", "Page 2 · Other words, nimisin, digits", "", "ABC · Letters"],
+    oneWord: " · one word", staysOpen: " · stays open", spOut: " · sitelen pona (UCSUR)",
+    tap: "tap", letter: "1 letter", word: "1 word", keep: "Keep open",
+    groups: {},
+    abcHow: "How to use",
+    abc: "Type names letter by letter. No space is added automatically. The letters follow the sronhatie layout of Thumb-Key: the nine most common letters are taps, and the others are flicks toward the middle key. A letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter. Flick the top left key for the other layout, ABC DEF as on Japanese phones; the page remembers your choice.",
+    notes: `<div>An experiment, so the layout may change. Page 1 has 108 words, about 98% of real toki pona text: the 57 words of the normal page 1 in the same places, and 51 more, mostly on the diagonals. Page 2 has the other 61 words, 32 of them nimisin, and digits and signs.</div><div>nimisin without a glyph in the font are typed in Latin letters, also when you type sitelen pona.</div><div>Hold the space key, then slide left or right to move the cursor.</div>
+      <div>Sources: words and glyph codepoints from ${LINKS.linku} (CC BY-SA 4.0) · word frequency from ${LINKS.wiki} (ilo Muni) · font ${LINKS.font} by jan Itan (MIT License).</div>
+      <div>To type with it in other apps, there is a version for ${LINKS.keyman}: ${LINKS.git}</div>
+      <div>Made by jan Sake and ilo Claude.</div>`,
+  },
+};
+let lang = "tp";
+try { if (localStorage.getItem("lang") === "en") lang = "en"; } catch (e) {}
+const t = k => T[lang][k];
+function applyLang(){
+  document.documentElement.lang = lang === "tp" ? "tok" : "en";
+  document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
+  $("lang").textContent = t("other");
+  $("status").textContent = "";
+}
+$("lede").addEventListener("click", e => { const b = e.target.closest(".guide-pic"); if (!b) return;
+  const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (!b.classList.toggle("big")) return;
+  const i = b.firstElementChild;   // keep the place that was tapped in view
+  b.scrollTo(i.offsetWidth * x - b.clientWidth / 2, i.offsetHeight * y - b.clientHeight / 2);
+});
+const txt = $("txt"), kb = $("kb");
+const g = w => UCSUR[w] ? String.fromCodePoint(parseInt(UCSUR[w].slice(2),16)) : "";
+
+function toSp(s){
+  return s.replace(/[a-z]+/g, w => g(w) || w).replace(/ (?=[\u{F1900}-\u{F19FF}])/gu, "");
+}
+// The cursor, as the number of UTF-16 units after it. Typing changes the text before it: head() and put().
+let tail = 0;
+const head = () => txt.value.slice(0, txt.value.length - tail), rest = () => txt.value.slice(txt.value.length - tail);
+function refresh(moving){
+  const line = $("spline");
+  line.textContent = toSp(head());
+  if (!tail && !moving) return;
+  const caret = document.createElement("i"); caret.className = "caret";
+  line.append(caret, toSp(rest()));
+}
+function put(v){
+  const r = rest();
+  txt.value = v + r;
+  if (document.activeElement === txt) txt.setSelectionRange(v.length, v.length);
+  refresh();
+}
+// the space typed after a word or mark, unless the cursor is already in front of one
+const gap = () => /^\s/.test(rest()) ? "" : " ";
+// one character left (-1) or right (1); a sitelen pona character is two UTF-16 units
+function moveCaret(d){
+  if (d < 0) tail += (Array.from(head()).pop() || "").length; else tail -= (Array.from(rest())[0] || "").length;
+  if (document.activeElement === txt) txt.setSelectionRange(txt.value.length - tail, txt.value.length - tail);
+  refresh(true);
+}
+
+function insertWord(w){
+  if (spOut && g(w)) return insertChar(g(w));
+  let v = head(); if (v && !/\s$/.test(v)) v += " "; put(v + w + gap()); }
+function insertSymbol(c){ if (!spOut && PUNCT.includes(c)) insertPunct(c); else insertChar(spOut && CTRL[c] || c); }
+function insertChar(c){ put(head() + c); }
+// ABC: a letter that starts a word is capitalized, since names in toki pona always are (jan Sonja)
+function insertLetter(c){ insertChar(/^[a-z]$/.test(c) && /(^|\s)$/.test(head()) ? c.toUpperCase() : c); }
+function insertPunct(p){ put(head().replace(/ +$/, "") + p + gap()); }
+function delChar(){ put(Array.from(head()).slice(0, -1).join("")); }   // by character: a sitelen pona one is two UTF-16 units
+// one sitelen pona character or wide space, or a Latin word with its space and punctuation
+const SPCHAR = /[\u{F1900}-\u{F19FF}\u3000「」]$/u;
+function delWord(){
+  if (SPCHAR.test(head())) return delChar();
+  put(head().replace(/[ \n]+$/, "").replace(/[^\s\u{F1900}-\u{F19FF}「」]+$/u, ""));
+}
+function toggleCase(){
+  const v = head(), c = v.slice(-1);
+  if (!c) return;
+  put(v.slice(0, -1) + (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()));
+}
+
+// 0 tap, 1 ←, 2 ↑, 3 →, 4 ↓, 5 ↖, 6 ↗, 7 ↙, 8 ↘. A diagonal is DIAG degrees wide; the others get the rest.
+// A diagonal with nothing in it counts as the nearest straight flick.
+const DIAG = 40;
+function dirOf(dx, dy, slots){
+  if (Math.hypot(dx, dy) < 18) return 0;
+  const a = Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI;
+  const diagonal = (dy < 0 ? 5 : 7) + (dx < 0 ? 0 : 1);
+  if (Math.abs(a - 45) < DIAG / 2 && slots[diagonal]) return diagonal;
+  return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 4);
+}
+
+// a short tick, like a key click; "ambient" lets the phone's silent switch mute it
+function click(){
+  if (!sound) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "ambient";
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), v = actx.createGain();
+    o.type = "triangle"; o.frequency.value = 1500;
+    v.gain.setValueAtTime(0.08, t); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 0.04);
+  } catch (e) {}
+}
+
+const CROSS = [[2, 2], [2, 1], [1, 2], [2, 3], [3, 2], [1, 1], [1, 3], [3, 1], [3, 3]];   // [row, column] of tap, ←, ↑, →, ↓
+// slots: 5 values; onPick(value, dir)
+// opts.cursor: holding the key still and then sliding moves the cursor, like the space bar of the iPhone keyboard.
+// The key is at the edge of the keyboard, so the cursor keeps going while the finger is there.
+const HOLD = 400, STEP = 9, EDGE = 24;
+// opts.guide: show all five slots as a cross while held; opts.repeat: run it again and again while held still
+function attachFlick(el, slots, onPick, popLabel, opts = {}){
+  let sx, sy, cur = -1, pop = null, id = null, timer = null, repeating = false;
+  let x = 0, x0 = 0, steps = 0;
+  const show = i => {
+    if (opts.guide){
+      if (!pop){
+        pop = document.createElement("div"); pop.className = "guide";
+        pop.innerHTML = slots.map((s, j) => s ? `<div class="gc" data-i="${j}" style="grid-row:${CROSS[j][0]};grid-column:${CROSS[j][1]}">${popLabel(s, j)}</div>` : "").join("");
+        el.appendChild(pop);
+      }
+      pop.querySelectorAll(".gc").forEach(c => c.classList.toggle("cur", +c.dataset.i === i));
+      return;
+    }
+    if (!pop){ pop = document.createElement("div"); pop.className = "pop"; el.appendChild(pop); }
+    pop.innerHTML = slots[i] ? popLabel(slots[i], i) : "—";
+  };
+  const stopRepeat = () => { clearTimeout(timer); clearInterval(timer); timer = null; };
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault(); id = e.pointerId; el.setPointerCapture(id);
+    sx = e.clientX; sy = e.clientY; cur = 0; repeating = false; el.classList.add("pressed"); show(0); click();
+    if (opts.repeat) timer = setTimeout(() => { repeating = true; opts.repeat(); timer = setInterval(opts.repeat, 80); }, 450);
+    x = sx;
+    if (opts.cursor) timer = setTimeout(() => {
+      repeating = true; x0 = x; steps = 0; pop.innerHTML = textPop("◂ ▸"); refresh(true);
+      const edge = kb.getBoundingClientRect();
+      timer = setInterval(() => {
+        if (x > edge.right - EDGE && x > x0 + STEP) moveCaret(1); else if (x < edge.left + EDGE && x < x0 - STEP) moveCaret(-1);
+      }, 80);
+    }, HOLD);
+  });
+  el.addEventListener("pointermove", e => {
+    if (e.pointerId !== id) return;
+    x = e.clientX;
+    if (repeating && opts.cursor){
+      const n = Math.trunc((x - x0) / STEP);
+      while (steps !== n){ const d = Math.sign(n - steps); moveCaret(d); steps += d; }
+    }
+    if (repeating) return;
+    const d = dirOf(e.clientX - sx, e.clientY - sy, slots);
+    if (d !== cur){ cur = d; show(d); if (d) stopRepeat(); }
+  });
+  const end = commit => e => {
+    if (e.pointerId !== id) return;
+    stopRepeat();
+    if (repeating && opts.cursor) refresh();
+    el.classList.remove("pressed"); if (pop){ pop.remove(); pop = null; }
+    if (commit && !repeating && slots[cur]) onPick(slots[cur], cur);
+    id = null;
+  };
+  el.addEventListener("pointerup", end(true));
+  el.addEventListener("pointercancel", end(false));
+}
+
+const wordPop = w => !g(w) ? textPop(w) : `<span class="pg">${g(w)}</span><span>${w}</span>`;
+const textPop = s => `<span>${s}</span>`;
+
+function sideKey(label, sub, slots, onPick, pop, active, aria, opts){
+  const b = document.createElement("button");
+  b.className = "key side" + (active ? " on" : ""); b.type = "button";
+  b.innerHTML = `${label}${sub ? `<small>${sub}</small>` : ""}`;
+  b.setAttribute("aria-label", aria || (label + (sub ? " " + sub : "")));
+  attachFlick(b, slots, onPick, pop || (() => textPop(label)), opts);
+  return b;
+}
+const go = (m, locked = false) => { mode = m; layerLock = locked; build(); };
+// a side key that shows what it types: the tap in the middle, the flicks around it
+function symbolKey(faces, slots, onPick, pop, aria, opts){
+  const b = document.createElement("button");
+  b.className = "key side punc"; b.type = "button";
+  b.setAttribute("aria-label", aria);
+  b.innerHTML = `<span class="c">${faces[0]}</span>` + ["pl","pu","pr","pd"].map((d, j) => `<span class="d ${d}">${faces[j+1]}</span>`).join("");
+  attachFlick(b, slots, onPick, pop, opts);
+  return b;
+}
+const glyphPop = s => `<span class="pg">${s}</span>`;
+const glyphs = b => { b.classList.add("glyphs"); return b; };
+const puncKey = () => spOut ? glyphs(symbolKey(SP_PUNCT, SP_PUNCT, insertChar, glyphPop,
+  "Punctuation: tap for a middle dot, flick left or up for quotes, down for a colon")) : symbolKey(PUNCT, PUNCT, insertPunct, textPop,
+  "Punctuation: tap for period, flick left for comma, up for question mark, down for exclamation mark");
+// "del" (down) deletes a word. Of the three flicks that type ":", only the left one is drawn to keep the key quiet
+const SPACE = [" ", ":", ":", ":", "del"], SP_SPACE = [WIDE, CART[0], CART[1], "", "del"];
+const spacePop = v => textPop(v === " " || v === WIDE ? "␣" : v === "del" ? t("word") : v === CART[0] ? "[" : v === CART[1] ? "]" : v);
+const spaceKey = () => spOut
+  ? symbolKey(["␣", "[", "]", "", "⌫"], SP_SPACE, v => v === "del" ? delWord() : insertChar(v), spacePop,
+    "Space: tap for a wide space, flick left to start a cartouche, up to end it, down to delete a word; hold and slide to move the cursor", { cursor: true })
+  : symbolKey(["␣", ":", "", "", "⌫"], SPACE, v => v === "del" ? delWord() : v === " " ? insertChar(" ") : insertPunct(":"), spacePop,
+    "Space: tap for a space, flick down to delete a word, any other way for a colon; hold and slide to move the cursor", { cursor: true });
+// tap: the letters. Flick any way: type the other script; its name shows above "ABC"
+const otherOut = () => spOut ? "lasina" : `<span class="s2" style="font-family:var(--sp)">${g("sitelen")}${g("pona")}</span>`;
+function abcKey(){
+  const b = symbolKey(["ABC", "", otherOut(), "", ""], ["abc","out","out","out","out"], v => v === "abc" ? go(3) : switchOut(),
+    v => v === "abc" ? textPop("ABC") : spOut ? textPop("lasina") : glyphPop(g("sitelen") + g("pona")),
+    `Letters; flick to type ${spOut ? "Latin letters" : "sitelen pona"}`);
+  b.classList.add("abc");
+  return b;
+}
+// on the ABC layer. tap: back to the words. Flick any way: the other ABC layout; its first keys show above
+function backKey(){
+  const other = abcj ? "SRO" : "ABC", face = labelSp ? `<span class="lk">${g("toki")}</span>` : `<span class="lw">toki</span>`;
+  const b = symbolKey([face, "", other, "", ""], ["back","abc","abc","abc","abc"], v => v === "back" ? go(0) : switchAbc(),
+    v => v === "back" ? wordPop("toki") : textPop(other), `Back to layer 1; flick for the ${other} letter layout`);
+  b.classList.add("abc", "on");
+  return b;
+}
+function switchAbc(){
+  abcj = !abcj;
+  try { localStorage.setItem("abc", abcj ? "abcj" : "abc"); } catch (e) {}
+  go(3);
+}
+function switchOut(){
+  spOut = !spOut;
+  try { localStorage.setItem("out", spOut ? "sp" : "latin"); } catch (e) {}
+  go(0);
+}
+const LAYER_ICON = ["toki", "soweli", "poki"];
+// a layer key shows that layer's icon word; while its layer is open it turns into the way back to layer 1.
+// Tap: the layer is open for one word (light key). Flick: it stays open (solid key) until the key is tapped.
+function layerKey(n){
+  const open = mode === n, locked = open && layerLock, w = LAYER_ICON[open ? 0 : n];
+  const face = labelSp ? `<span class="lk">${g(w)}</span>` : `<span class="lw">${w}</span>`;
+  const b = sideKey(face, "", ["tap", "keep", "keep", "keep", "keep"],
+    v => v === "tap" ? go(open ? 0 : n) : (locked || go(n, true)),
+    v => v === "tap" ? wordPop(w) : textPop(locked ? "—" : t("keep")), open,
+    open ? "Back to layer 1" : `Layer ${n + 1} for one word; flick to keep it open`);
+  if (open && !locked) b.classList.add("soft");
+  b.classList.add("big");
+  return b;
+}
+const one = v => [v,"","","",""];
+// a line-drawn globe in the text color, instead of the colored 🌐 emoji
+const GLOBE = `<svg class="globe" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+  <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg>`;
+
+const layerKeys = () => LAYOUT[mode];
+
+function build(){
+  kb.innerHTML = "";
+  kb.classList.toggle("sp-mode", labelSp && mode < 3);
+  $("layername").innerHTML = `<b>${t("names")[mode]}</b>` + (mode === 1 || mode === 2 ? t(layerLock ? "staysOpen" : "oneWord") : "") + (spOut ? t("spOut") : "");
+  $("app").classList.toggle("sp-out", spOut);
+  const keys = mode < 3 ? layerKeys() : abcj ? ABCJ : ABC;
+  const left = [
+    mode === 3 ? backKey() : abcKey(),
+    layerKey(1),
+    null,
+    sideKey(GLOBE, "", one(1), () => { $("status").textContent = t("globe"); },
+      null, false, "Next keyboard"),
+  ];
+  const right = [
+    // a flick counts as a tap; deleting a word is the down flick on the space key, as in Keyman
+    sideKey("⌫", "", one(1).map(() => 1), delChar,
+      () => textPop(t("letter")), false, "Delete: tap for a letter, hold to keep deleting",
+      { repeat: delChar }),
+    spaceKey(),
+    puncKey(),
+    sideKey("⏎", "", one(1), () => put(head().replace(/ +$/,"") + "\n")),
+  ];
+  keys.forEach((k, i) => {
+    if (i % 3 === 0 && left[i / 3]) kb.appendChild(left[i / 3]);
+    const b = document.createElement("button");
+    b.className = "key" + (k.sym ? " sym" : ""); b.type = "button";
+    const slots = k.w.slice(); while (slots.length < 9) slots.push("");
+    const word = mode < 3;
+    const lab = w => (word && labelSp) ? g(w) || w : w;
+    if (!slots.some(Boolean)) b.classList.add("empty");
+    b.setAttribute("aria-label", (k.g || "empty") + ": " + slots.filter(Boolean).join(", "));
+    b.innerHTML = `<span class="c${word && !k.sym && slots[0] && !(labelSp && g(slots[0])) ? " lat" : ""}">${slots[0] ? lab(slots[0]) : ""}</span>` +
+      ["pl","pu","pr","pd","q5","q6","q7","q8"].map((d, j) => { const w = slots[j+1]; if (!w) return "";
+        const short = word && !k.sym && !(labelSp && g(w));   // no glyph: the first letters; the whole word shows while you hold the key
+        return `<span class="d ${d}${short ? " lat" : ""}">${short && w.length > 4 ? w.slice(0, 3) + "…" : lab(w)}</span>`; }).join("");
+    if (k.sym) attachFlick(b, slots, v => { insertSymbol(v); if (!layerLock) go(0); }, textPop, { guide: true });
+    else if (word) attachFlick(b, slots, v => { insertWord(v); if (mode !== 0 && !layerLock) go(0); }, wordPop, { guide: true });
+    else attachFlick(b, slots, v => v === SHIFT ? toggleCase() : PUNCT.includes(v) ? insertPunct(v) : insertLetter(v), v => textPop(v === SHIFT ? "Aa" : v), { guide: true });
+    kb.appendChild(b);
+    if (i % 3 === 2) kb.appendChild(right[(i - 2) / 3]);
+  });
+  renderLegend();
+}
+
+function renderLegend(){
+  if (mode === 3){ $("legend").innerHTML = `<h2>${t("names")[3]}</h2><div class="lg-row"><span class="gn">${t("abcHow")}</span><span class="ws">${t("abc")}</span></div>`; holdLegendHeight(); return; }
+  const keys = layerKeys().filter(k => k.g);
+  const dirs = [t("tap"), "←", "↑", "→", "↓", "↖", "↗", "↙", "↘"];
+  let h = `<h2>${t("names")[mode]}</h2>`;
+  for (const k of keys){
+    h += `<div class="lg-row"><span class="gn">${t("groups")[k.g] || k.g}</span><span class="ws">${k.w.map((w,i)=> w ? `<span class="dn">${dirs[i]}</span>${i===0?`<b>${w}</b>`:w}` : "").filter(Boolean).join("　")}</span></div>`;
+  }
+  $("legend").innerHTML = h;
+  holdLegendHeight();
+}
+// the legend never gets shorter, so the page does not shrink and scroll the keyboard when you switch layers
+let legendMin = 0;
+function holdLegendHeight(){
+  const el = $("legend");
+  legendMin = Math.max(legendMin, el.offsetHeight);
+  el.style.minHeight = legendMin + "px";
+}
+addEventListener("resize", () => { legendMin = 0; $("legend").style.minHeight = ""; holdLegendHeight(); });
+
+function press(on, off){ on.setAttribute("aria-pressed","true"); off.setAttribute("aria-pressed","false"); }
+$("lab-sp").onclick = () => { labelSp = true; press($("lab-sp"), $("lab-lat")); build(); };
+$("lab-lat").onclick = () => { labelSp = false; press($("lab-lat"), $("lab-sp")); build(); };
+$("clear").onclick = () => { tail = 0; put(""); };
+$("snd").onclick = () => { sound = !sound; $("snd").setAttribute("aria-pressed", sound); };
+$("copy").onclick = () => {
+  const fail = () => { txt.select(); $("status").textContent = t("selected"); };
+  try { navigator.clipboard.writeText(txt.value).then(() => { $("status").textContent = t("copied"); }, fail); } catch (e) { fail(); }
+};
+$("info").onclick = () => { const open = $("lede").hidden; $("lede").hidden = !open; $("info").setAttribute("aria-expanded", open); };
+$("lang").onclick = () => {
+  lang = lang === "tp" ? "en" : "tp";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  legendMin = 0; $("legend").style.minHeight = "";
+  applyLang(); build();
+};
+$("lab-sp").innerHTML = `<span class="sp">${g("sitelen")}${g("pona")}</span>`;
+const readCaret = () => { tail = txt.value.length - txt.selectionEnd; refresh(); };   // the cursor was moved or the text typed in the box itself
+for (const e of ["input", "pointerup", "keyup", "select"]) txt.addEventListener(e, () => setTimeout(readCaret));
+applyLang(); build(); refresh();
+</script>
+
+</html>
