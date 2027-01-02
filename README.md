@@ -5,7 +5,7 @@ One tap or one flick types one whole word.
 
 ![How to use ilo Puliku. Tap a key for the word in the middle, flick left, up, right or down for the words around it. Left column: letters, page 2, page 3, next keyboard. Right column: delete, space, punctuation, new line. Below: the words on pages 1, 2 and 3, and the two layouts of the ABC page.](docs/guide-en.png)
 
-*The picture shows the Keyman version. The web version and the iOS and Android apps work the same way.*
+*The picture shows the Keyman version. The web version and the iOS and Android apps work the same way. In the web version you can also hold the space key and slide to move the cursor.*
 [The same picture in sitelen pona](docs/guide-sp.png)
 
 - **Tap** a key for the word in the middle; **flick** left, up, right or down for the words around it.

@@ -45,6 +45,7 @@ h1 { font-size: 1.15rem; margin: 0; }
 .seg .sp { font-family: var(--sp); font-size: 1rem; line-height: 1; }
 .out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
 .sp-line { font-family: var(--sp); font-size: 1.7rem; line-height: 1.3; min-height: 2.2rem; overflow-wrap: anywhere; }
+.caret { display: inline-block; width: 0; height: 1em; margin: 0 -1px; border-left: 2px solid var(--accent); vertical-align: -0.1em; }
 textarea { font: inherit; font-family: var(--sans), "nasin nanpa"; font-size: 1rem; width: 100%; box-sizing: border-box; min-height: 3.2rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); color: var(--fg); }
 .sp-out textarea { font-family: var(--sp); font-size: 1.3rem; line-height: 1.5rem; }   /* as high as the Latin text, so the keyboard does not move */
 .row-btn { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -221,7 +222,7 @@ const T = {
     },
     abcHow: "nasin",
     abc: "o sitelen e nimi jan kepeken sitelen Lasina. lupa li kama ala. nasin sitelen ni li tan ilo Thumb-Key (sronhatie): sitelen 9 pi kepeken mute li lon insa nena. sitelen nanpa wan pi nimi li kama suli, tan ni: nimi jan li open kepeken sitelen suli. nena a/A li ante e suli pi sitelen pini. o tawa e luka lon nena «toki» la, nasin sitelen li ante: ABC DEF li sama ilo nena Nijon.",
-    notes: `<div>sitelen li lukin tawa poka seme la, nimi li lon poka ni. «mi» li lon ↓, «sina» li lon ↑, «ona» li lon ←. «pona» li lon insa nena, «ike» (∩) li lon ↓. «lili» en «suli» li lon poka ante. lon nena pi nimi lon la, «insa» li lon insa, «sinpin» li lon →, «monsi» li lon ←, «anpa» li lon ↓. «tan» li lon ←, «tawa» li lon →.</div>
+    notes: `<div>sina awen e nena ␣ li tawa e luka la, ma pali li tawa. tenpo ni la, sina ken ante e sitelen pi insa toki.</div><div>sitelen li lukin tawa poka seme la, nimi li lon poka ni. «mi» li lon ↓, «sina» li lon ↑, «ona» li lon ←. «pona» li lon insa nena, «ike» (∩) li lon ↓. «lili» en «suli» li lon poka ante. lon nena pi nimi lon la, «insa» li lon insa, «sinpin» li lon →, «monsi» li lon ←, «anpa» li lon ↓. «tan» li lon ←, «tawa» li lon →.</div>
       <div>nena lon poka →: ⌫ (o luka: sitelen wan li weka. o awen luka: sitelen mute li weka) · ␣ (← ↑ → «:» ↓ nimi wan li weka) · . (← «,» ↑ «?» ↓ «!») · ⏎. nena lon poka ←: ABC · lipu nanpa tu (soweli) · lipu nanpa tu wan (poki) · ilo sitelen ante. lipu nanpa tu anu tu wan li open la, nena ona li jo e sitelen «toki», li tawa lipu nanpa wan.</div>
       <div>sina pana e sitelen pona la: ␣ (← [ ↑ ] li poki e nimi jan) · nena poka (insa: sike lili, ← 「 ↑ 」 ↓ sike lili tu) · lipu nanpa tu wan li jo e ( ) { } [ ] ? !. sitelen insa pi ( ) li kama suli.</div>
       <div>lipu nanpa wan li jo e nimi 57. lon lipu pi toki pona, nimi 87 pi nimi 100 li tan ona. lipu nanpa tu en lipu nanpa tu wan la, ma pi jo ala li tawa nimi sin anu nimi pi wile sina.</div>
@@ -243,7 +244,7 @@ const T = {
     groups: {},
     abcHow: "How to use",
     abc: "Type names letter by letter. No space is added automatically. The letters follow the sronhatie layout of Thumb-Key: the nine most common letters are taps, and the others are flicks toward the middle key. A letter at the start of a word is capitalized for you, since names are. Tap a/A to switch the case of the last letter. Flick the top left key for the other layout, ABC DEF as on Japanese phones; the page remembers your choice.",
-    notes: `<div>Directions follow the glyphs. mi points down, sina points up and ona points left, so you flick that way. pona is the tap on its key and ike (∩) is down; lili and suli sit on opposite sides. In the Position key, insa (dot inside) is the tap, sinpin (dot in front) is right, monsi (dot behind) is left, anpa is down. tan (where you come from) is left and tawa (where you go) is right.</div>
+    notes: `<div>Hold the space key, then slide left or right to move the cursor and edit in the middle of the text.</div><div>Directions follow the glyphs. mi points down, sina points up and ona points left, so you flick that way. pona is the tap on its key and ike (∩) is down; lili and suli sit on opposite sides. In the Position key, insa (dot inside) is the tap, sinpin (dot in front) is right, monsi (dot behind) is left, anpa is down. tan (where you come from) is left and tawa (where you go) is right.</div>
       <div>Right column: ⌫ tap deletes a letter (hold to keep deleting) · space (← ↑ → “:”, ↓ deletes a word) · punctuation (tap “.”, ← “,”, ↑ “?”, ↓ “!”) · ⏎ return. Left column: ABC letters · layer 2 (soweli) · layer 3 (poki) · next keyboard. Tap layer 2 or 3 to type one word from it, then you are back on layer 1; flick the key instead to keep the layer open. While layer 2 or 3 is open, its key shows toki and takes you back to layer 1.</div>
       <div>When you type sitelen pona: space (← [ and ↑ ] start and end a cartouche, for names) · punctuation (tap: middle dot, ← 「, ↑ 」, ↓ colon) · the bottom row of layer 3 has ( ) and { } for long glyphs, [ ], ? and !. Other apps need a sitelen pona font to show these characters.</div>
       <div>Layer 1 holds 57 words that cover about 87% of the words in real toki pona text. Empty slots on layers 2 and 3 are left for new words (nimisin) or your own picks.</div>
@@ -273,25 +274,47 @@ const g = w => UCSUR[w] ? String.fromCodePoint(parseInt(UCSUR[w].slice(2),16)) :
 function toSp(s){
   return s.replace(/[a-z]+/g, w => g(w) || w).replace(/ (?=[\u{F1900}-\u{F19FF}])/gu, "");
 }
-function refresh(){ $("spline").textContent = toSp(txt.value); }
-function put(v){ txt.value = v; refresh(); }
+// The cursor, as the number of UTF-16 units after it. Typing changes the text before it: head() and put().
+let tail = 0;
+const head = () => txt.value.slice(0, txt.value.length - tail), rest = () => txt.value.slice(txt.value.length - tail);
+function refresh(moving){
+  const line = $("spline");
+  line.textContent = toSp(head());
+  if (!tail && !moving) return;
+  const caret = document.createElement("i"); caret.className = "caret";
+  line.append(caret, toSp(rest()));
+}
+function put(v){
+  const r = rest();
+  txt.value = v + r;
+  if (document.activeElement === txt) txt.setSelectionRange(v.length, v.length);
+  refresh();
+}
+// the space typed after a word or mark, unless the cursor is already in front of one
+const gap = () => /^\s/.test(rest()) ? "" : " ";
+// one character left (-1) or right (1); a sitelen pona character is two UTF-16 units
+function moveCaret(d){
+  if (d < 0) tail += (Array.from(head()).pop() || "").length; else tail -= (Array.from(rest())[0] || "").length;
+  if (document.activeElement === txt) txt.setSelectionRange(txt.value.length - tail, txt.value.length - tail);
+  refresh(true);
+}
 
 function insertWord(w){
   if (spOut) return insertChar(CTRL[w] || g(w) || w);
-  let v = txt.value; if (v && !/\s$/.test(v)) v += " "; put(v + w + " "); }
-function insertChar(c){ put(txt.value + c); }
+  let v = head(); if (v && !/\s$/.test(v)) v += " "; put(v + w + gap()); }
+function insertChar(c){ put(head() + c); }
 // ABC: a letter that starts a word is capitalized, since names in toki pona always are (jan Sonja)
-function insertLetter(c){ insertChar(/^[a-z]$/.test(c) && /(^|\s)$/.test(txt.value) ? c.toUpperCase() : c); }
-function insertPunct(p){ put(txt.value.replace(/ +$/, "") + p + " "); }
-function delChar(){ put(Array.from(txt.value).slice(0, -1).join("")); }   // by character: a sitelen pona one is two UTF-16 units
+function insertLetter(c){ insertChar(/^[a-z]$/.test(c) && /(^|\s)$/.test(head()) ? c.toUpperCase() : c); }
+function insertPunct(p){ put(head().replace(/ +$/, "") + p + gap()); }
+function delChar(){ put(Array.from(head()).slice(0, -1).join("")); }   // by character: a sitelen pona one is two UTF-16 units
 // one sitelen pona character or wide space, or a Latin word with its space and punctuation
 const SPCHAR = /[\u{F1900}-\u{F19FF}\u3000「」]$/u;
 function delWord(){
-  if (SPCHAR.test(txt.value)) return delChar();
-  put(txt.value.replace(/[ \n]+$/, "").replace(/[^\s\u{F1900}-\u{F19FF}「」]+$/u, ""));
+  if (SPCHAR.test(head())) return delChar();
+  put(head().replace(/[ \n]+$/, "").replace(/[^\s\u{F1900}-\u{F19FF}「」]+$/u, ""));
 }
 function toggleCase(){
-  const v = txt.value, c = v.slice(-1);
+  const v = head(), c = v.slice(-1);
   if (!c) return;
   put(v.slice(0, -1) + (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()));
 }
@@ -316,9 +339,13 @@ function click(){
 
 const CROSS = [[2, 2], [2, 1], [1, 2], [2, 3], [3, 2]];   // [row, column] of tap, ←, ↑, →, ↓
 // slots: 5 values; onPick(value, dir)
+// opts.cursor: holding the key still and then sliding moves the cursor, like the space bar of the iPhone keyboard.
+// The key is at the edge of the keyboard, so the cursor keeps going while the finger is there.
+const HOLD = 400, STEP = 9, EDGE = 24;
 // opts.guide: show all five slots as a cross while held; opts.repeat: run it again and again while held still
 function attachFlick(el, slots, onPick, popLabel, opts = {}){
   let sx, sy, cur = -1, pop = null, id = null, timer = null, repeating = false;
+  let x = 0, x0 = 0, steps = 0;
   const show = i => {
     if (opts.guide){
       if (!pop){
@@ -337,15 +364,30 @@ function attachFlick(el, slots, onPick, popLabel, opts = {}){
     e.preventDefault(); id = e.pointerId; el.setPointerCapture(id);
     sx = e.clientX; sy = e.clientY; cur = 0; repeating = false; el.classList.add("pressed"); show(0); click();
     if (opts.repeat) timer = setTimeout(() => { repeating = true; opts.repeat(); timer = setInterval(opts.repeat, 80); }, 450);
+    x = sx;
+    if (opts.cursor) timer = setTimeout(() => {
+      repeating = true; x0 = x; steps = 0; pop.innerHTML = textPop("◂ ▸"); refresh(true);
+      const edge = kb.getBoundingClientRect();
+      timer = setInterval(() => {
+        if (x > edge.right - EDGE && x > x0 + STEP) moveCaret(1); else if (x < edge.left + EDGE && x < x0 - STEP) moveCaret(-1);
+      }, 80);
+    }, HOLD);
   });
   el.addEventListener("pointermove", e => {
-    if (e.pointerId !== id || repeating) return;
+    if (e.pointerId !== id) return;
+    x = e.clientX;
+    if (repeating && opts.cursor){
+      const n = Math.trunc((x - x0) / STEP);
+      while (steps !== n){ const d = Math.sign(n - steps); moveCaret(d); steps += d; }
+    }
+    if (repeating) return;
     const d = dirOf(e.clientX - sx, e.clientY - sy);
     if (d !== cur){ cur = d; show(d); if (d) stopRepeat(); }
   });
   const end = commit => e => {
     if (e.pointerId !== id) return;
     stopRepeat();
+    if (repeating && opts.cursor) refresh();
     el.classList.remove("pressed"); if (pop){ pop.remove(); pop = null; }
     if (commit && !repeating && slots[cur]) onPick(slots[cur], cur);
     id = null;
@@ -367,12 +409,12 @@ function sideKey(label, sub, slots, onPick, pop, active, aria, opts){
 }
 const go = (m, locked = false) => { mode = m; layerLock = locked; build(); };
 // a side key that shows what it types: the tap in the middle, the flicks around it
-function symbolKey(faces, slots, onPick, pop, aria){
+function symbolKey(faces, slots, onPick, pop, aria, opts){
   const b = document.createElement("button");
   b.className = "key side punc"; b.type = "button";
   b.setAttribute("aria-label", aria);
   b.innerHTML = `<span class="c">${faces[0]}</span>` + ["pl","pu","pr","pd"].map((d, j) => `<span class="d ${d}">${faces[j+1]}</span>`).join("");
-  attachFlick(b, slots, onPick, pop);
+  attachFlick(b, slots, onPick, pop, opts);
   return b;
 }
 const glyphPop = s => `<span class="pg">${s}</span>`;
@@ -385,9 +427,9 @@ const SPACE = [" ", ":", ":", ":", "del"], SP_SPACE = [WIDE, CART[0], CART[1], "
 const spacePop = v => textPop(v === " " || v === WIDE ? "␣" : v === "del" ? t("word") : v === CART[0] ? "[" : v === CART[1] ? "]" : v);
 const spaceKey = () => spOut
   ? symbolKey(["␣", "[", "]", "", "⌫"], SP_SPACE, v => v === "del" ? delWord() : insertChar(v), spacePop,
-    "Space: tap for a wide space, flick left to start a cartouche, up to end it, down to delete a word")
+    "Space: tap for a wide space, flick left to start a cartouche, up to end it, down to delete a word; hold and slide to move the cursor", { cursor: true })
   : symbolKey(["␣", ":", "", "", "⌫"], SPACE, v => v === "del" ? delWord() : v === " " ? insertChar(" ") : insertPunct(":"), spacePop,
-    "Space: tap for a space, flick down to delete a word, any other way for a colon");
+    "Space: tap for a space, flick down to delete a word, any other way for a colon; hold and slide to move the cursor", { cursor: true });
 // tap: the letters. Flick any way: type the other script; its name shows above "ABC"
 const otherOut = () => spOut ? "lasina" : `<span class="s2" style="font-family:var(--sp)">${g("sitelen")}${g("pona")}</span>`;
 function abcKey(){
@@ -455,7 +497,7 @@ function build(){
       { repeat: delChar }),
     spaceKey(),
     puncKey(),
-    sideKey("⏎", "", one(1), () => put(txt.value.replace(/ +$/,"") + "\n")),
+    sideKey("⏎", "", one(1), () => put(head().replace(/ +$/,"") + "\n")),
   ];
   keys.forEach((k, i) => {
     if (i % 3 === 0) kb.appendChild(left[i / 3]);
@@ -499,7 +541,7 @@ addEventListener("resize", () => { legendMin = 0; $("legend").style.minHeight = 
 function press(on, off){ on.setAttribute("aria-pressed","true"); off.setAttribute("aria-pressed","false"); }
 $("lab-sp").onclick = () => { labelSp = true; press($("lab-sp"), $("lab-lat")); build(); };
 $("lab-lat").onclick = () => { labelSp = false; press($("lab-lat"), $("lab-sp")); build(); };
-$("clear").onclick = () => { put(""); };
+$("clear").onclick = () => { tail = 0; put(""); };
 $("snd").onclick = () => { sound = !sound; $("snd").setAttribute("aria-pressed", sound); };
 $("copy").onclick = () => {
   const fail = () => { txt.select(); $("status").textContent = t("selected"); };
@@ -513,7 +555,8 @@ $("lang").onclick = () => {
   applyLang(); build();
 };
 $("lab-sp").innerHTML = `<span class="sp">${g("sitelen")}${g("pona")}</span>`;
-txt.addEventListener("input", refresh);
+const readCaret = () => { tail = txt.value.length - txt.selectionEnd; refresh(); };   // the cursor was moved or the text typed in the box itself
+for (const e of ["input", "pointerup", "keyup", "select"]) txt.addEventListener(e, () => setTimeout(readCaret));
 applyLang(); build(); refresh();
 </script>
 
