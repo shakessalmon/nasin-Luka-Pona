@@ -10,20 +10,31 @@ words = json.load(open(os.path.join(root, "data/words.json")))
 base = json.load(open(os.path.join(root, "data/layout.json")))[0]
 
 # Page 1 keeps the words of the normal page 1 in place. Added: ↖ ↗ ↙ ↘, and ↓ where it was empty.
-DIAGONALS = ["mama kulupu olin lawa", "kon kiwen ko linja", "sewi poka anpa insa", "sin moli sijelo noka",
-             "kalama kute pu uta", "open pini awen alasa", "utala pakala unpa weka", "suwi nasa jaki monsuta",
-             "luka mani esun kipisi", "suno mun sike pimeja", "kili pan len poki", "soweli waso pipi kala"]
-DOWN = {9: "telo", 10: "seli", 11: "kasi"}
-# Page 2: [tap, ←, ↑, →, ↓, ↖, ↗, ↙, ↘]; "-" is empty
-PAGE2 = [("Colors", "kule loje jelo laso walo unu kapesi - -"),
-         ("People", "tonsi meli kamalawala mije - - - melome mijomi"),
-         ("Animals & food", "kijetesantakalu - - soko akesi nja jami namako -"),
-         ("Position", "meso monsi - sinpin jasima soto teje - -"),
-         ("Surfaces & shapes", "selo leko nena supa lupa palisa kiki puwa taki"),
-         ("Books & language", "ku su epiku nimisin kokosila te to wuwojiti owe"),
-         ("Old & new ideas", "majuna lanpan - pake powe usawi apeja wekama isipin"),
-         ("Interjections", "oke - wa - san omekapo kulijo - -"),
-         ("Things & senses", "linluwi misikeke oko pika lete - - - -")]
+# Only words that belong with the key are added; "-" stays empty.
+DIAGONALS = ["meli mije tonsi mama",       # ni ona sina jan mi: people
+             "te - - to",                  # li la o e pi: particles
+             "sewi insa anpa poka",        # lon tan tawa: where (the whole set is also on page 2)
+             "weka sin majuna namako",     # ala taso en: missing, new, old, extra
+             "kalama kute pu ku",          # toki nimi sitelen lipu: sound and books
+             "open pini awen alasa",       # wile ken kama: begin, end, keep on, try
+             "utala pakala moli kipisi",   # pana pali jo: deeds
+             "suwi nasa jaki monsuta",     # pona ike lili suli: qualities
+             "luka kulupu mani esun",      # mute wan tu nanpa: amounts and trade
+             "suno mun pimeja kon",        # tenpo ma: day, night, sky
+             "kili pan seli lete",         # moku: food, hot and cold
+             "soweli waso akesi kala"]     # mu: animals
+DOWN = {9: "sike", 10: "telo", 11: "pipi"}
+# Page 2: [tap, ←, ↑, →, ↓, ↖, ↗, ↙, ↘]
+PAGE2 = [("Body", "sijelo oko lawa uta noka - nena selo lupa"),
+         ("Position", "insa monsi sewi sinpin anpa poka meso - jasima"),
+         ("Colors", "kule loje jelo laso walo - - - -"),
+         ("Nature", "kasi soko - kijetesantakalu kiwen - - ko -"),
+         ("Objects", "poki len - supa linluwi - - - -"),
+         ("Shapes", "leko palisa kiki linja - - - - -"),
+         ("Love & health", "olin unpa - misikeke - - - - -"),
+         ("Talk & wonder", "kokosila su wa epiku - - - - -"),
+         ("Bad deeds", "powe lanpan - apeja pake - - - -")]
+TWICE = {"sewi", "insa", "anpa", "poka"}
 SYMBOLS = [("Digits", ["5", "4", "2", "6", "8", "1", "3", "7", "9"]),
            ("Zero & signs", ["0", "-", "+", "/", "=", "«", "»", "“", "”"]),
            ("Brackets", ["?", "(", "!", ")", "", "[", "]", "{", "}"])]
@@ -37,18 +48,18 @@ for i, k in enumerate(base):
     w = (k["w"] + [""] * 5)[:5]
     if i in DOWN:
         assert not w[4]; w[4] = DOWN[i]
-    page1.append({"g": k["g"], "w": w + DIAGONALS[i].split()})
+    page1.append({"g": k["g"], "w": w + [x.replace("-", "") for x in DIAGONALS[i].split()]})
 page2 = [{"g": g, "w": [x.replace("-", "") for x in w.split()]} for g, w in PAGE2] + [{"g": g, "w": w, "sym": 1} for g, w in SYMBOLS]
 assert all(len(k["w"]) == 9 for k in page1 + page2)
 used = [x for k in page1 + page2 if "sym" not in k for x in k["w"] if x]
-assert len(used) == len(set(used)), "a word is there twice"
+assert {x for x in used if used.count(x) > 1} == TWICE, "a word is there twice"
 missing = {w["word"] for w in words} - set(used)
 assert not missing, missing
 count = {w["word"]: w["count"] or 0 for w in words}
 n1 = sum(bool(x) for k in page1 for x in k["w"])
-share = sum(count[x] for k in page1 for x in k["w"] if x) / sum(count.values())
+share = sum(count[x] for k in page1 for x in k["w"] if x in count) / sum(count.values())
 new = len(set(used) - set(count))
-print("page 1:", n1, "words,", f"{share:.1%}", "| page 2:", len(used) - n1, "words, of them new:", new)
+print("page 1:", n1, "words,", f"{share:.1%}", "| page 2:", len(used) - n1, "words | all:", len(set(used)), "of them new:", new)
 
 # the font, with the glyphs of the new words
 font = TTFont(os.path.join(root, "fonts/nasin-nanpa-4.0.2-UCSUR.otf"))
@@ -79,7 +90,7 @@ r('const UCSUR = {', "const UCSUR = {" + "".join(f'"{w}": "U+{c:X}", ' for w, (c
 r(".key .d.pd {", """.key .d.q5 { left: 4px; top: 5px; } .key .d.q6 { right: 4px; top: 5px; }
 .key .d.q7 { left: 4px; bottom: 5px; } .key .d.q8 { right: 4px; bottom: 5px; }
 .key .d.lat { font-family: var(--sans) !important; font-size: 0.5rem !important; }
-.key .c.lat { font-family: var(--sans) !important; font-size: 0.85rem !important; font-weight: 700 !important; }
+.key .c.lat { font-family: var(--sans) !important; font-size: 0.68rem !important; font-weight: 700 !important; }
 .key.big { grid-row: span 2; }
 .key.big .lk { font-size: 2.3rem; }
 .sp-mode .key.sym .c { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; }
@@ -130,17 +141,16 @@ def texts(lang, names, lede, groups, notes):
                  (r"    groups: \{", "    groups: {" + groups), (r"    notes: `.*?(?=      <div>(?:nimi en nanpa|Sources))", "    notes: `" + notes + "\n")):
         part, n = re.subn(a, lambda m: b, part, count=1, flags=re.S); assert n == 1, a
     s = head + part
-texts("tp", ["lipu nanpa wan · nimi pi kepeken mute", "lipu nanpa tu · nimi ante, nimi sin", "", "ABC · sitelen Lasina"],
+texts("tp", ["lipu nanpa wan · nimi pi kepeken mute", "lipu nanpa tu · sijelo, lon, ijo, nanpa", "", "ABC · sitelen Lasina"],
       "<p>nena wan li jo e nimi 9: o luka, anu o tawa e luka lon poka 8 (← ↑ → ↓ ↖ ↗ ↙ ↘). o awen luka la, nimi ale pi nena ni li kama lukin.</p>"
       "<p>lipu li tu taso. nena suli «soweli» li open e lipu nanpa tu tawa nimi wan. o tawa e luka lon ona la, lipu li awen.</p>",
-      '"Animals & food": "soweli, moku", "Surfaces & shapes": "selo, leko", "Books & language": "lipu, toki", "Old & new ideas": "sin, majuna", "Things & senses": "ijo, oko", "Digits": "nanpa", "Zero & signs": "nanpa ala", "Brackets": "poki sitelen", ',
-      f"<div>ni li ilo jaki: ona li ken ante. lipu nanpa wan li jo e nimi {n1}, lipu nanpa tu li jo e nimi {len(used) - n1}. nimi sin {new} li lon.</div>"
+      '"Nature": "ma kasi", "Love & health": "olin, misikeke", "Talk & wonder": "toki, epiku", "Bad deeds": "pali ike", "Digits": "nanpa", "Zero & signs": "nanpa ala", "Brackets": "poki sitelen", ',
+      f"<div>ni li ilo jaki: ona li ken ante. lipu nanpa wan li jo e nimi {n1}, lipu nanpa tu li jo e nimi ante. nimi sin {new} li lon.</div>"
       "<div>sina awen e nena ␣ li tawa e luka la, ma pali li tawa.</div>")
-texts("en", ["Page 1 · Common words", "Page 2 · Other words, nimisin, digits", "", "ABC · Letters"],
+texts("en", ["Page 1 · Common words", "Page 2 · Body, position, things, digits", "", "ABC · Letters"],
       "<p>Each key has nine words: tap it, or flick it in one of eight directions (← ↑ → ↓ ↖ ↗ ↙ ↘). Hold a key to see all its words.</p>"
       "<p>There are only two pages. The big key with soweli opens page 2 for one word; flick it to keep the page open.</p>", "",
-      f"<div>An experiment, so the layout may change. Page 1 has {n1} words, about {share:.0%} of real toki pona text: the 57 words of the normal page 1 in the same places, and {n1 - 57} more, mostly on the diagonals. Page 2 has the other {len(used) - n1} words, {new} of them nimisin, and digits and signs.</div>"
-      "<div>nimisin without a glyph in the font are typed in Latin letters, also when you type sitelen pona.</div>"
+      f"<div>An experiment, so the layout may change. Page 1 has {n1} words, about {share:.0%} of real toki pona text: the 57 words of the normal page 1 in the same places, and related words around them. Page 2 has the other words, digits and signs. sewi, insa, anpa and poka are on both pages. {new} words are nimisin: {', '.join(sorted(NEW))}.</div>"
       "<div>Hold the space key, then slide left or right to move the cursor.</div>")
 open(os.path.join(root, "web/jaki.html"), "w").write(s)
 print("web/jaki.html", len(s) // 1024, "KB")
